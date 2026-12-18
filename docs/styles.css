@@ -42,7 +42,8 @@ body {
 }
 
 .settings-button,
-.settings-close {
+.settings-close,
+.page-refresh {
   appearance: none;
   -webkit-appearance: none;
   border: 2px solid var(--card-border);
@@ -63,7 +64,8 @@ body {
 }
 
 .settings-button:focus-visible,
-.settings-close:focus-visible {
+.settings-close:focus-visible,
+.page-refresh:focus-visible {
   outline: 4px solid var(--focus);
   outline-offset: 3px;
 }
@@ -125,18 +127,27 @@ body {
 }
 
 .settings-close,
-.speech-test {
+.page-refresh {
   margin-top: 16px;
   min-height: 48px;
   padding: 8px 18px;
   font-size: 1.05rem;
 }
 
-.speech-test {
+.page-refresh {
   margin-top: 0;
+  margin-bottom: 16px;
   display: block;
   width: 100%;
-  text-align: left;
+}
+
+.page-refresh:disabled {
+  opacity: 0.7;
+}
+
+.settings li.sound-warning {
+  color: #9b1c1c;
+  font-weight: 700;
 }
 
 .grid {

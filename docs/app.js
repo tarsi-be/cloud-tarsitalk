@@ -107,14 +107,33 @@ function availableVoices() {
   return window.speechSynthesis ? speechSynthesis.getVoices() : [];
 }
 
+function isAppleMobile() {
+  const ua = navigator.userAgent || "";
+  const platform = navigator.platform || "";
+  if (/iPhone|iPad|iPod/.test(ua) || /iPhone|iPad|iPod/.test(platform)) {
+    return true;
+  }
+
+  // iPadOS Safari presents itself as a Mac. Touch points, or Safari's
+  // iOS-only standalone flag, separate that iPad from a real Mac.
+  const macLike = platform === "MacIntel" || /Macintosh|Mac OS X/.test(ua);
+  if (!macLike) return false;
+  if (navigator.maxTouchPoints > 1) return true;
+  return (
+    typeof navigator.standalone === "boolean" &&
+    window.matchMedia("(pointer: coarse)").matches
+  );
+}
+
 function detectDevice() {
   const ua = navigator.userAgent || "";
-  const touch = navigator.maxTouchPoints > 1;
   const shortSide = Math.min(window.screen.width, window.screen.height);
   const coarse = window.matchMedia("(pointer: coarse)").matches;
 
-  if (/iPhone|iPod/.test(ua)) return { kind: "iphone", label: "iPhone" };
-  if (/iPad/.test(ua) || (navigator.platform === "MacIntel" && touch)) {
+  if (/iPhone|iPod/.test(ua) || /iPhone|iPod/.test(navigator.platform || "")) {
+    return { kind: "iphone", label: "iPhone" };
+  }
+  if (isAppleMobile()) {
     return { kind: "ipad", label: "iPad" };
   }
 
@@ -122,7 +141,9 @@ function detectDevice() {
   const tabletUa = /Tablet|PlayBook|Silk|Kindle/i.test(ua);
   if (android && !/Mobile/i.test(ua)) return { kind: "tablet", label: "Android-tablet" };
   if (tabletUa) return { kind: "tablet", label: "tablet" };
-  if (coarse && touch && shortSide >= 600) return { kind: "tablet", label: "tablet" };
+  if (coarse && navigator.maxTouchPoints > 1 && shortSide >= 600) {
+    return { kind: "tablet", label: "tablet" };
+  }
 
   if (android || /Mobile|Phone/i.test(ua) || (coarse && shortSide < 600)) {
     return { kind: "phone", label: android ? "Android-telefoon" : "telefoon" };
@@ -182,6 +203,9 @@ function genderLabel(gender) {
   return "onbekend";
 }
 
+const SOUND_WARNING =
+  "Open het Bedieningspaneel en zet de stille stand uit. Zet eventueel het volume hoger.";
+
 function addSteps(title, steps) {
   const heading = document.createElement("p");
   heading.textContent = title;
@@ -191,6 +215,7 @@ function addSteps(title, steps) {
   for (const step of steps) {
     const item = document.createElement("li");
     item.textContent = step;
+    if (step === SOUND_WARNING) item.className = "sound-warning";
     list.append(item);
   }
   installHelp.append(list);
@@ -201,11 +226,11 @@ function renderInstallHelp() {
 
   if (device.kind === "iphone") {
     addSteps("iPhone: Belgische of Nederlandse stem", [
+      SOUND_WARNING,
       "Open Instellingen.",
       "Tik op Toegankelijkheid, daarna Gesproken materiaal, daarna Stemmen.",
       "Tik op Nederlands (België). Apple heeft daar alleen Ellen, een vrouwenstem. Download Ellen als die er staat.",
       "Voor een mannenstem: tik op Nederlands (Nederland) en download Xander, bij voorkeur Xander (Verbeterd).",
-      "Zet de stille schakelaar uit en zet het volume hoger. Safari dempt spraak in de stille stand.",
       "Sluit Safari helemaal en open deze pagina opnieuw.",
     ]);
     return;
@@ -213,11 +238,11 @@ function renderInstallHelp() {
 
   if (device.kind === "ipad") {
     addSteps("iPad: Belgische of Nederlandse stem", [
+      SOUND_WARNING,
       "Open Instellingen.",
       "Tik op Toegankelijkheid, daarna Gesproken materiaal, daarna Stemmen.",
       "Tik op Nederlands (België). Apple heeft daar alleen Ellen, een vrouwenstem. Download Ellen als die er staat.",
       "Voor een mannenstem: tik op Nederlands (Nederland) en download Xander, bij voorkeur Xander (Verbeterd).",
-      "Open het Bedieningspaneel en zet de stille stand uit. Zet daarna het volume hoger.",
       "Sluit Safari helemaal en open deze pagina opnieuw.",
     ]);
     return;
@@ -287,11 +312,28 @@ function renderSettings() {
   renderInstallHelp();
 }
 
+let silentUnlock;
+
 function unlockPlayback() {
   try {
     if (navigator.audioSession) navigator.audioSession.type = "playback";
   } catch (error) {
     // Older iOS versions do not expose audioSession.
+  }
+
+  if (!isAppleMobile()) return;
+
+  try {
+    if (!silentUnlock) {
+      silentUnlock = new Audio(
+        "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA="
+      );
+      silentUnlock.setAttribute("playsinline", "");
+    }
+    const played = silentUnlock.play();
+    if (played && typeof played.catch === "function") played.catch(() => {});
+  } catch (error) {
+    // Speech can still run if this silent unlock is blocked.
   }
 }
 
@@ -343,9 +385,33 @@ function speakWithVoice(text, tile, voice, allowFallback) {
   speechSynthesis.speak(utterance);
 }
 
+function speakAppleMobile(text, tile) {
+  const utterance = new SpeechSynthesisUtterance(text);
+  currentUtterance = utterance;
+  const preferred = pickWarmVoice();
+  utterance.lang =
+    preferred && (preferred.lang || "").toLowerCase().startsWith("nl")
+      ? preferred.lang
+      : "nl-NL";
+  utterance.rate = 0.92;
+  utterance.pitch = 1;
+  utterance.volume = 1;
+  if (tile) {
+    utterance.onend = () => tile.classList.remove("is-speaking");
+    utterance.onerror = () => speakWithVoice(text, tile, null, false);
+  }
+  speechSynthesis.speak(utterance);
+  return utterance;
+}
+
+let lastTileSpeakAt = 0;
+
 function speak(text, tile) {
+  const now = Date.now();
+  if (now - lastTileSpeakAt < 400) return;
+  lastTileSpeakAt = now;
+
   unlockPlayback();
-  playTapTone();
 
   document.querySelectorAll(".tile.is-speaking").forEach((el) => {
     el.classList.remove("is-speaking");
@@ -354,6 +420,15 @@ function speak(text, tile) {
   statusEl.textContent = text;
 
   if (!window.speechSynthesis) return;
+
+  // iPad Safari can stay silent when a tap tone or a Mac voice object
+  // runs first. Speak immediately, and ask only for Dutch.
+  if (isAppleMobile()) {
+    speakAppleMobile(text, tile);
+    return;
+  }
+
+  playTapTone();
 
   if (speechSynthesis.paused) speechSynthesis.resume();
   if (speechSynthesis.speaking || speechSynthesis.pending) {
@@ -367,61 +442,7 @@ function speak(text, tile) {
     voice = null;
   }
 
-  // iPhone and iPad list the same Apple voices as a Mac, but speaking
-  // with that voice object is silent. Ask only for the language.
-  if (device.kind === "iphone" || device.kind === "ipad") {
-    const utterance = new SpeechSynthesisUtterance(text);
-    currentUtterance = utterance;
-    const dutch = voices.find((item) =>
-      (item.lang || "").toLowerCase().startsWith("nl")
-    );
-    utterance.lang = dutch ? dutch.lang : "nl-NL";
-    utterance.rate = 0.92;
-    utterance.pitch = 1;
-    utterance.volume = 1;
-    utterance.onend = () => tile.classList.remove("is-speaking");
-    utterance.onerror = () => speakWithVoice(text, tile, null, false);
-    speechSynthesis.speak(utterance);
-    return;
-  }
-
   speakWithVoice(text, tile, voice, true);
-}
-
-const TEST_TEXT = "Hallo, dit is een test.";
-
-function speakFixedTest() {
-  const status = document.getElementById("speech-test-status");
-  if (!window.speechSynthesis) {
-    status.textContent = "Deze browser heeft geen spraak.";
-    return;
-  }
-
-  unlockPlayback();
-  const voices = speechSynthesis.getVoices();
-  const utterance = new SpeechSynthesisUtterance(TEST_TEXT);
-  currentUtterance = utterance;
-  utterance.volume = 1;
-  utterance.pitch = 1;
-  utterance.rate = 1;
-
-  const chosen = pickWarmVoice();
-  if (chosen && voices.some((voice) => voice.voiceURI === chosen.voiceURI)) {
-    utterance.voice = chosen;
-  }
-
-  utterance.addEventListener("start", () => {
-    status.textContent = "Bezig met spreken.";
-  });
-  utterance.addEventListener("end", () => {
-    status.textContent = "Klaar.";
-  });
-  utterance.addEventListener("error", (event) => {
-    status.textContent = `Fout: ${event.error || "onbekend"}`;
-  });
-
-  status.textContent = "Start…";
-  speechSynthesis.speak(utterance);
 }
 
 function renderBoard() {
@@ -434,7 +455,9 @@ function renderBoard() {
     button.dataset.id = item.id;
     button.setAttribute("aria-label", item.speak);
     button.innerHTML = `${ICONS[item.id]}<span class="label">${item.label}</span>`;
-    button.addEventListener("click", () => speak(item.speak, button));
+    const startSpeak = () => speak(item.speak, button);
+    button.addEventListener("pointerup", startSpeak);
+    button.addEventListener("click", startSpeak);
     boardEl.append(button);
   }
 }
@@ -447,19 +470,42 @@ document.getElementById("settings-open").addEventListener("click", (event) => {
   settingsEl.showModal();
 });
 
-let lastSpeechTestAt = 0;
-
-function onSpeechTest(event) {
+document.getElementById("page-refresh").addEventListener("click", async (event) => {
   event.preventDefault();
   event.stopPropagation();
-  const now = Date.now();
-  if (now - lastSpeechTestAt < 400) return;
-  lastSpeechTestAt = now;
-  speakFixedTest();
-}
+  const button = event.currentTarget;
+  button.disabled = true;
+  button.textContent = "Bezig…";
 
-document.getElementById("speech-test").addEventListener("mousedown", onSpeechTest);
-document.getElementById("speech-test").addEventListener("click", onSpeechTest);
+  try {
+    if ("caches" in window) {
+      const names = await caches.keys();
+      await Promise.all(names.map((name) => caches.delete(name)));
+    }
+    if ("serviceWorker" in navigator) {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(registrations.map((registration) => registration.unregister()));
+    }
+
+    const stamp = Date.now();
+    const page = new URL(location.href);
+    page.searchParams.set("vernieuw", String(stamp));
+    page.hash = "";
+    const assets = [
+      page.href,
+      new URL("styles.css", location.href).href,
+      new URL("app.js", location.href).href,
+    ];
+    await Promise.all(
+      assets.map((url) =>
+        fetch(url, { cache: "reload", credentials: "same-origin" }).catch(() => {})
+      )
+    );
+    location.replace(page.href);
+  } catch (error) {
+    location.reload();
+  }
+});
 
 if (window.speechSynthesis) {
   pickWarmVoice();
