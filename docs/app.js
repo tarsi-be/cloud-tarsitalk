@@ -257,7 +257,7 @@ function renderInstallHelp() {
 function renderSettings() {
   const voices = availableVoices();
   const chosen = pickWarmVoice();
-  deviceLine.textContent = `Toestel: ${device.label}`;
+  deviceLine.textContent = `Toestel: ${device.label}. Deze lijst komt van de browser op dit toestel (${voices.length} stemmen). Hij staat niet vast in de app.`;
 
   if (!voices.length) {
     chosenLine.textContent =
@@ -367,7 +367,61 @@ function speak(text, tile) {
     voice = null;
   }
 
+  // iPhone and iPad list the same Apple voices as a Mac, but speaking
+  // with that voice object is silent. Ask only for the language.
+  if (device.kind === "iphone" || device.kind === "ipad") {
+    const utterance = new SpeechSynthesisUtterance(text);
+    currentUtterance = utterance;
+    const dutch = voices.find((item) =>
+      (item.lang || "").toLowerCase().startsWith("nl")
+    );
+    utterance.lang = dutch ? dutch.lang : "nl-NL";
+    utterance.rate = 0.92;
+    utterance.pitch = 1;
+    utterance.volume = 1;
+    utterance.onend = () => tile.classList.remove("is-speaking");
+    utterance.onerror = () => speakWithVoice(text, tile, null, false);
+    speechSynthesis.speak(utterance);
+    return;
+  }
+
   speakWithVoice(text, tile, voice, true);
+}
+
+const TEST_TEXT = "Hallo, dit is een test.";
+
+function speakFixedTest() {
+  const status = document.getElementById("speech-test-status");
+  if (!window.speechSynthesis) {
+    status.textContent = "Deze browser heeft geen spraak.";
+    return;
+  }
+
+  unlockPlayback();
+  const voices = speechSynthesis.getVoices();
+  const utterance = new SpeechSynthesisUtterance(TEST_TEXT);
+  currentUtterance = utterance;
+  utterance.volume = 1;
+  utterance.pitch = 1;
+  utterance.rate = 1;
+
+  const chosen = pickWarmVoice();
+  if (chosen && voices.some((voice) => voice.voiceURI === chosen.voiceURI)) {
+    utterance.voice = chosen;
+  }
+
+  utterance.addEventListener("start", () => {
+    status.textContent = "Bezig met spreken.";
+  });
+  utterance.addEventListener("end", () => {
+    status.textContent = "Klaar.";
+  });
+  utterance.addEventListener("error", (event) => {
+    status.textContent = `Fout: ${event.error || "onbekend"}`;
+  });
+
+  status.textContent = "Start…";
+  speechSynthesis.speak(utterance);
 }
 
 function renderBoard() {
@@ -392,6 +446,20 @@ document.getElementById("settings-open").addEventListener("click", (event) => {
   renderSettings();
   settingsEl.showModal();
 });
+
+let lastSpeechTestAt = 0;
+
+function onSpeechTest(event) {
+  event.preventDefault();
+  event.stopPropagation();
+  const now = Date.now();
+  if (now - lastSpeechTestAt < 400) return;
+  lastSpeechTestAt = now;
+  speakFixedTest();
+}
+
+document.getElementById("speech-test").addEventListener("mousedown", onSpeechTest);
+document.getElementById("speech-test").addEventListener("click", onSpeechTest);
 
 if (window.speechSynthesis) {
   pickWarmVoice();

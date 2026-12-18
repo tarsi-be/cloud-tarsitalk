@@ -124,11 +124,19 @@ body {
   padding-left: 22px;
 }
 
-.settings-close {
+.settings-close,
+.speech-test {
   margin-top: 16px;
   min-height: 48px;
   padding: 8px 18px;
   font-size: 1.05rem;
+}
+
+.speech-test {
+  margin-top: 0;
+  display: block;
+  width: 100%;
+  text-align: left;
 }
 
 .grid {
