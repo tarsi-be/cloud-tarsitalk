@@ -30,10 +30,105 @@ body {
   min-height: 100dvh;
 }
 
+.topbar {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.settings-button,
+.settings-close {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 2px solid var(--card-border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.settings-button {
+  pointer-events: auto;
+  min-height: 36px;
+  padding: 4px 14px;
+  font-size: 0.95rem;
+}
+
+.settings-button:focus-visible,
+.settings-close:focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: 3px;
+}
+
 .board {
   min-height: 100dvh;
-  padding: 20px;
+  padding: 56px 20px 20px;
   display: flex;
+}
+
+.settings {
+  width: min(560px, calc(100vw - 24px));
+  max-height: min(82dvh, 760px);
+  border: 4px solid var(--card-border);
+  border-radius: 24px;
+  background: var(--card);
+  color: var(--ink);
+  padding: 0;
+}
+
+.settings::backdrop {
+  background: rgba(28, 42, 36, 0.35);
+}
+
+.settings-panel {
+  margin: 0;
+  padding: 20px 20px 16px;
+  overflow: auto;
+  max-height: min(82dvh, 760px);
+}
+
+.settings h2,
+.settings h3 {
+  margin: 0 0 8px;
+}
+
+.settings h3 {
+  margin-top: 18px;
+}
+
+.settings p,
+.settings li {
+  margin: 0 0 8px;
+  line-height: 1.35;
+}
+
+#voice-list {
+  margin: 0;
+  padding-left: 18px;
+}
+
+#voice-list .chosen {
+  font-weight: 700;
+}
+
+.settings ol {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.settings-close {
+  margin-top: 16px;
+  min-height: 48px;
+  padding: 8px 18px;
+  font-size: 1.05rem;
 }
 
 .grid {
@@ -101,7 +196,7 @@ body {
 
 @media (min-width: 720px) {
   .board {
-    padding: 28px;
+    padding: 64px 28px 28px;
   }
 
   .grid {

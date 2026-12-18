@@ -50,6 +50,8 @@ python3 -m http.server --directory docs 8080
 
 Then visit [http://localhost:8080/](http://localhost:8080/).
 
+On iPhone and iPad, Safari uses the voices installed on that device. If Dutch is missing, download it in Settings → Accessibility → Spoken Content → Voices. Also turn Silent Mode off and raise the volume: iOS can mute browser speech while other apps still play.
+
 ## Agents
 
 Build and change this repository using [`AGENTS.md`](AGENTS.md).
