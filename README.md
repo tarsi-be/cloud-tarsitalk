@@ -8,13 +8,23 @@ Inspired by the tarsier—a small, gentle primate known for its large, expressiv
 
 ## How it works
 
-**Tap to Speak.** The screen displays a clean, uncluttered grid of universally recognizable icons (e.g., water, pain, bathroom, yes/no, tired, happy, family). Tapping an icon immediately triggers clear, natural-sounding text-to-speech audio.
+**Tap to Speak.** The screen opens on Familie. Tapping an icon immediately speaks a natural Dutch phrase. Each item keeps a short visual label separate from the spoken sentence.
 
-**Optional Reading Support.** Each icon can be displayed with no text, a single word, or a short phrase underneath, adapting to the user's current reading ability as they recover.
+**Top Topic Menu.** A calm, high-contrast row of large icon buttons sits above the board, with no text: Familie, Eten & Drinken, Zorg, Lichaam, Mentaal, Communicatie, and Spullen. The row scrolls sideways on a narrow screen. A caregiver can hide unused topics for early recovery.
 
-**Simple Sentence Builder (Optional Mode).** Users who are ready for more expression can tap a sequence of icons (like "I want" + "water" + "please") and press a single large Speak button to play the full sentence.
+**Quick responses.** `Wacht even`, `Help`, and `Ik wil wat zeggen` stay pinned at the bottom. Help speaks “Help! Ik heb nu hulp nodig.”
 
-**Progressive Simplicity.** Caregivers or speech therapists can start with just 2–4 essential buttons on screen to prevent overwhelm and gradually add more categories as the user's cognitive energy improves.
+**Optional Reading Support.** Each icon can show no text, one word, or a short phrase. In caregiver settings these choices are labeled `Geen tekst`, `Eén woord`, and `Korte zin`.
+
+**Simple Sentence Builder (Optional Mode).** When this mode is on, taps add chips to a strip at the top. One large `Spreek uit` button plays the full sentence, and `Wis` clears the strip.
+
+**Progressive Simplicity.** The first screen stays on Familie. Caregivers or speech therapists can hide the other topics and bring them back as the user's cognitive energy improves.
+
+**Family photos.** Portraits load from `docs/images/familie/`, for example `images/familie/Kristof.jpeg`. Mama uses an icon. If another photo is missing, the board shows a circular avatar with that person's initial.
+
+**Body map.** The Lichaam topic combines large need buttons with a front and back body map. After choosing Pijn, Jeuk, or Geen gevoel, a tap on a body zone speaks the combined phrase, such as “Ik heb pijn aan mijn hoofd.”
+
+**Dutch and Flemish speech.** The default language is Belgian Dutch (`nl-BE`). If that voice is not installed, the board falls back to `nl-NL` and still prefers a warm, natural voice.
 
 ## Key features designed for brain injury recovery
 
@@ -24,9 +34,9 @@ Inspired by the tarsier—a small, gentle primate known for its large, expressiv
 
 **Zero-Install Web App.** Runs directly in any browser on a tablet, phone, or laptop—no app store downloads or complicated logins required—making it easy for families and hospitals to start using immediately.
 
-**Personalized Boards.** Caregivers can quickly add custom photos (like family members, pets, or a favorite mug) and custom phrases tailored to the patient's daily routine.
+**Personalized Boards.** Caregivers can replace the family photos in `docs/images/familie/` and keep phrases in everyday Flemish or Dutch.
 
-**Voice Choices.** Natural-sounding, warm voices rather than robotic tones, so the app feels dignified and personal.
+**Voice Choices.** Natural-sounding, warm voices rather than robotic tones, so the app feels dignified and personal. The caregiver gear opens category toggles, reading support, Sentence Builder, and the voice list.
 
 ## Who it is for
 
@@ -50,7 +60,9 @@ python3 -m http.server --directory docs 8080
 
 Then visit [http://localhost:8080/](http://localhost:8080/).
 
-On iPhone and iPad, Safari uses the voices installed on that device. If Dutch is missing, download it in Settings → Accessibility → Spoken Content → Voices. Also turn Silent Mode off and raise the volume: iOS can mute browser speech while other apps still play.
+Family photos belong in [`docs/images/familie/`](docs/images/familie/). Use the person's name as the file name, such as `Kristof.jpeg`.
+
+On iPhone and iPad, Safari uses the voices installed on that device. Prefer Nederlands (België). If that voice is missing, download Nederlands (Nederland) in Settings → Accessibility → Spoken Content → Voices. Also turn Silent Mode off and raise the volume: iOS can mute browser speech while other apps still play.
 
 ## Agents
 

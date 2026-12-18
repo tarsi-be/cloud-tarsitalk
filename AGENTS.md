@@ -19,26 +19,30 @@ The person tapping the board may have low cognitive energy, reduced reading abil
 ## Product behavior
 
 - **Tap to Speak.** A clean grid of recognizable icons. A tap speaks that icon immediately with natural text-to-speech.
-- **Optional reading support.** Each icon can show no text, one word, or a short phrase.
-- **Simple Sentence Builder.** Optional mode: tap a sequence of icons, then one large Speak button plays the full sentence.
-- **Progressive simplicity.** A caregiver or therapist can start with 2–4 essential buttons and add categories later.
-- **Personalized boards.** Caregivers can add custom photos and custom phrases for the person's daily routine.
-- **Voice choices.** Offer warm, natural-sounding voices.
+- **Optional reading support.** Each icon can show no text, one word, or a short phrase. Caregiver labels: `Geen tekst`, `Eén woord`, `Korte zin`.
+- **Simple Sentence Builder.** Optional mode: tap a sequence of icons, then one large `Spreek uit` button plays the full sentence. `Wis` clears the strip.
+- **Progressive simplicity.** The board opens on Familie. A caregiver can hide unused topic categories for early recovery.
+- **Top Topic Menu.** A clean, high-contrast, horizontally scrollable row of extra-large icon buttons is allowed above the board. The icons are Familie, Eten & Drinken, Zorg, Lichaam, Mentaal, Communicatie, and Spullen. Show no text on those buttons. Keep the topic name in the accessible name. Do not add a second menu, settings list, or clinical jargon to that first screen.
+- **Pinned quick-response bar.** Keep `Wacht even`, `Help`, and `Ik wil wat zeggen` reachable without hunting through topics. `Help` speaks “Help! Ik heb nu hulp nodig.” `Ik wil wat zeggen` speaks “Ik wil wat zeggen.”
+- **Personalized boards.** Family photos load from `docs/images/familie/<Name>.jpeg` and are served as `images/familie/<Name>.jpeg`. Mama has no photo and uses a high-contrast icon. If another photo fails, show a circular avatar with the person's initial.
+- **Body map.** The Lichaam topic has large action cards and a front/back body map with extra-large hit zones. Choosing Pijn, Jeuk, or Geen gevoel first, then a body zone, speaks the combined phrase.
+- **Voice choices.** Offer warm, natural-sounding voices. Prefer Belgian Dutch (`nl-BE`) and fall back to `nl-NL`. Keep each item's short visual `label` separate from its natural `spokenText`.
+- **iPad and iPhone speech.** Listen for voice changes, unlock audio on the first tap, and do not assign a voice object on iPadOS or iOS. Clear a stuck speech queue before the next utterance, and give WebKit a short pause after `speechSynthesis.cancel()` so the following phrase is not swallowed.
 
-Default icons include water, pain, bathroom, yes/no, tired, happy, and family. Keep the first board small.
+Default speech language is `nl-BE`, with `nl-NL` when a Belgian voice is unavailable.
 
 ## Design constraints
 
 - Soft, calming colors and high-contrast icons.
-- Extra-large touch targets with gentle visual and audio feedback.
+- Extra-large touch targets, at least 88×88 px, with gentle visual and audio feedback.
 - Zero flashing elements, ads, or cluttered menus.
 - Runs in the browser on a tablet, phone, or laptop. No app-store install and no complicated login to start speaking.
-- Caregiver setup stays out of the way of the speaking board.
+- Caregiver setup stays out of the way of the speaking board, behind a small gear in the middle of the topic menu. Keep that control easy to miss. Settings may include category toggles, reading support, Sentence Builder, and the Dutch voice choice.
 
 ## Do not
 
 - Add ads, badges, streaks, notifications, or decorative motion.
 - Require an account before the board can speak.
-- Fill the first screen with categories, settings, or clinical jargon.
+- Fill the first screen with settings or clinical jargon. The topic row and the quick-response bar are the only persistent controls besides the quiet gear and the reload dot.
 - Use small tap targets, low-contrast icons, or robotic default speech when a warmer voice is available.
 - Treat this as a general chatbot, social feed, or medical record system.
