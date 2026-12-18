@@ -9,7 +9,7 @@ const TOPICS = [
 ];
 
 const ITEMS = {
-  water: { id: "water", label: "Water", spokenText: "Ik wil graag water.", icon: "water" },
+  water: { id: "water", label: "Water", spokenText: "Water", icon: "water" },
   pijn: { id: "pijn", label: "Pijn", spokenText: "Ik heb pijn.", icon: "pain" },
   pipi: { id: "pipi", label: "Pipi", spokenText: "Ik moet pipi doen.", icon: "drop" },
   moe: { id: "moe", label: "Moe", spokenText: "Ik ben moe.", emoji: "😮‍💨" },
@@ -90,22 +90,22 @@ const ETEN = [
   {
     title: "",
     items: [
-      { id: "geen", label: "Geen", spokenText: "Geen.", icon: "noplate" },
-      { id: "niet", label: "Niet", spokenText: "Niet.", icon: "niet" },
-      { id: "genoeg", label: "Genoeg", spokenText: "Ik heb genoeg.", icon: "stop" },
-      { id: "meer", label: "Meer", spokenText: "Ik wil meer.", icon: "meer" },
-      { id: "lekker", label: "Lekker", spokenText: "Lekker.", icon: "lekker" },
-      { id: "smakelijk", label: "Smakelijk", spokenText: "Smakelijk.", icon: "smakelijk" },
-      { id: "ander", label: "Ander", spokenText: "Iets anders.", icon: "ander" },
+      { id: "geen", label: "Geen", spokenText: "Geen", icon: "noplate" },
+      { id: "niet", label: "Niet", spokenText: "Niet", icon: "niet" },
+      { id: "genoeg", label: "Genoeg", spokenText: "Genoeg", icon: "stop" },
+      { id: "meer", label: "Meer", spokenText: "Meer", icon: "meer" },
+      { id: "lekker", label: "Lekker", spokenText: "Lekker", icon: "lekker" },
+      { id: "smakelijk", label: "Smakelijk", spokenText: "Smakelijk", icon: "smakelijk" },
+      { id: "ander", label: "Ander", spokenText: "Ander", icon: "ander" },
     ],
   },
   {
     title: "Drinken",
     items: [
       ITEMS.water,
-      { id: "thee", label: "Thee", spokenText: "Ik wil graag thee.", icon: "tea" },
-      { id: "koffie", label: "Koffie", spokenText: "Ik wil graag koffie.", icon: "coffee" },
-      { id: "pintje", label: "Pintje", spokenText: "Ik wil graag een pintje.", icon: "pint" },
+      { id: "thee", label: "Thee", spokenText: "Thee", icon: "tea" },
+      { id: "koffie", label: "Koffie", spokenText: "Koffie", icon: "coffee" },
+      { id: "pintje", label: "Pintje", spokenText: "Pintje", icon: "pint" },
     ],
   },
   {
@@ -616,8 +616,12 @@ function addToSentence(item) {
   renderSentence();
 }
 
+function composing() {
+  return prefs.sentenceBuilder || activeTopic === "eten";
+}
+
 function renderSentence() {
-  sentenceStrip.hidden = !prefs.sentenceBuilder;
+  sentenceStrip.hidden = !composing();
   sentenceChips.replaceChildren();
   for (const item of sentence) {
     const chip = document.createElement("span");
@@ -628,7 +632,7 @@ function renderSentence() {
 }
 
 function activateItem(item, tile, options = {}) {
-  if (prefs.sentenceBuilder && !options.immediate) {
+  if (composing() && !options.immediate) {
     addToSentence(item);
     tile.classList.add("is-selected");
     window.setTimeout(() => tile.classList.remove("is-selected"), 240);
@@ -839,6 +843,7 @@ function renderTopics() {
     button.setAttribute("aria-current", topic.id === activeTopic ? "true" : "false");
     button.innerHTML = `<span class="topic-icon" aria-hidden="true">${topic.icon}</span>`;
     button.addEventListener("click", () => {
+      if (topic.id !== activeTopic && !prefs.sentenceBuilder) sentence = [];
       activeTopic = topic.id;
       bodySymptom = null;
       selectedPart = null;
