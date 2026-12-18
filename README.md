@@ -36,6 +36,16 @@ Inspired by the tarsier—a small, gentle primate known for its large, expressiv
 
 **Speech-Language Pathologists (SLPs) & Nurses.** Clinical teams looking for a lightweight, customizable AAC (Augmentative and Alternative Communication) tool for early-stage recovery.
 
+## Static website
+
+The website root is [`site/`](site/). Open `site/index.html` through a local static server, for example:
+
+```bash
+python3 -m http.server --directory site 8080
+```
+
+Then visit [http://localhost:8080/](http://localhost:8080/).
+
 ## Agents
 
 Build and change this repository using [`AGENTS.md`](AGENTS.md).
