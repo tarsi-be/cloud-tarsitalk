@@ -38,10 +38,10 @@ Inspired by the tarsier—a small, gentle primate known for its large, expressiv
 
 ## Static website
 
-The website root is [`site/`](site/). Open `site/index.html` through a local static server, for example:
+The website root is [`docs/`](docs/). Open `docs/index.html` through a local static server, for example:
 
 ```bash
-python3 -m http.server --directory site 8080
+python3 -m http.server --directory docs 8080
 ```
 
 Then visit [http://localhost:8080/](http://localhost:8080/).
