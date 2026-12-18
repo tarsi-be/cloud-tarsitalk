@@ -38,7 +38,11 @@ Inspired by the tarsier—a small, gentle primate known for its large, expressiv
 
 ## Static website
 
-The website root is [`docs/`](docs/). Open `docs/index.html` through a local static server, for example:
+The website root is [`docs/`](docs/). GitHub Pages publishes that folder at:
+
+[https://tarsi-be.github.io/cloud-tarsitalk/](https://tarsi-be.github.io/cloud-tarsitalk/)
+
+For a local preview:
 
 ```bash
 python3 -m http.server --directory docs 8080

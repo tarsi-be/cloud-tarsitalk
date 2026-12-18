@@ -75,10 +75,12 @@ const WARM_VOICE_HINTS = [
 const boardEl = document.getElementById("board");
 const statusEl = document.getElementById("status");
 let audioContext;
+let currentUtterance;
+let cachedVoice = null;
 
 function pickWarmVoice() {
   const voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
-  if (!voices.length) return null;
+  if (!voices.length) return cachedVoice;
 
   const dutch = voices.filter((voice) =>
     (voice.lang || "").toLowerCase().startsWith("nl")
@@ -88,34 +90,45 @@ function pickWarmVoice() {
   const preferred = pool.find((voice) =>
     voice.name.toLowerCase().includes(PREFERRED_VOICE)
   );
-  if (preferred) return preferred;
+  if (preferred) {
+    cachedVoice = preferred;
+    return preferred;
+  }
 
   for (const hint of WARM_VOICE_HINTS) {
     const match = pool.find((voice) => voice.name.toLowerCase().includes(hint));
-    if (match) return match;
+    if (match) {
+      cachedVoice = match;
+      return match;
+    }
   }
 
-  return pool.find((voice) => voice.localService) || pool[0];
+  cachedVoice = pool.find((voice) => voice.localService) || pool[0];
+  return cachedVoice;
 }
 
 function playTapTone() {
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtx) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
 
-  if (!audioContext) audioContext = new AudioCtx();
-  if (audioContext.state === "suspended") audioContext.resume();
+    if (!audioContext) audioContext = new AudioCtx();
+    if (audioContext.state === "suspended") audioContext.resume();
 
-  const oscillator = audioContext.createOscillator();
-  const gain = audioContext.createGain();
-  oscillator.type = "sine";
-  oscillator.frequency.value = 520;
-  gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.05, audioContext.currentTime + 0.02);
-  gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.16);
-  oscillator.connect(gain);
-  gain.connect(audioContext.destination);
-  oscillator.start();
-  oscillator.stop(audioContext.currentTime + 0.18);
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.value = 520;
+    gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.05, audioContext.currentTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.16);
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + 0.18);
+  } catch (error) {
+    // iPad Safari can block or fail Web Audio; speech should still run.
+  }
 }
 
 function speak(text, tile) {
@@ -129,13 +142,22 @@ function speak(text, tile) {
 
   if (!window.speechSynthesis) return;
 
-  speechSynthesis.cancel();
+  if (speechSynthesis.paused) speechSynthesis.resume();
+  if (speechSynthesis.speaking || speechSynthesis.pending) {
+    speechSynthesis.cancel();
+  }
+
   const utterance = new SpeechSynthesisUtterance(text);
+  currentUtterance = utterance;
   utterance.lang = "nl-NL";
+  const voices = speechSynthesis.getVoices();
   const voice = pickWarmVoice();
-  if (voice) utterance.voice = voice;
+  if (voice && voices.some((item) => item.voiceURI === voice.voiceURI)) {
+    utterance.voice = voice;
+  }
   utterance.rate = 0.92;
   utterance.pitch = 1;
+  utterance.volume = 1;
   utterance.onend = () => tile.classList.remove("is-speaking");
   utterance.onerror = () => tile.classList.remove("is-speaking");
   speechSynthesis.speak(utterance);
@@ -159,6 +181,7 @@ function renderBoard() {
 renderBoard();
 
 if (window.speechSynthesis) {
+  pickWarmVoice();
   speechSynthesis.addEventListener("voiceschanged", () => {
     pickWarmVoice();
   });
