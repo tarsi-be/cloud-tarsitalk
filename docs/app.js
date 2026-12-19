@@ -11,7 +11,7 @@ const TOPICS = [
 const ITEMS = {
   water: { id: "water", label: "Water", spokenText: "Water", icon: "water" },
   pijn: { id: "pijn", label: "Pijn", spokenText: "Ik heb pijn.", icon: "pain" },
-  pipi: { id: "pipi", label: "Pipi", spokenText: "Ik moet pipi doen.", icon: "drop" },
+  pipi: { id: "pipi", label: "Pipi", spokenText: "Ik moet pipi doen.", icon: "pipi" },
   moe: { id: "moe", label: "Moe", spokenText: "Ik ben moe.", emoji: "😮‍💨" },
   knuffel: { id: "knuffel", label: "Knuffel", spokenText: "Ik wil een knuffel", emoji: "🫂" },
   wacht: { id: "wacht", label: "Wacht even", spokenText: "Wacht even.", icon: "wait" },
@@ -187,7 +187,7 @@ const BODY_ACTIONS = [
   { id: "jeuk", label: "Jeuk", spokenText: "Ik heb jeuk.", icon: "itch" },
   { id: "gevoel", label: "Geen gevoel", spokenText: "Ik heb hier geen gevoel.", icon: "numb" },
   ITEMS.pipi,
-  { id: "kaka", label: "Kaka", spokenText: "Ik moet kaka doen.", icon: "toilet" },
+  { id: "kaka", label: "Grote boodschap", spokenText: "Ik moet een grote boodschap doen.", emoji: "💩" },
 ];
 
 const BODY_PARTS = {
@@ -226,7 +226,7 @@ const ICONS = {
   mama: `<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="30" r="14" fill="#8a4a62"/><path fill="#8a4a62" d="M20 84c2-20 14-30 28-30s26 10 28 30H20z"/><path fill="#c44536" d="M64 16c2-5 9-5 11 1 2-6 9-6 11-1 0 7-11 13-11 13S64 23 64 16z"/></svg>`,
   brother: `<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="28" r="14" fill="#1f5f78"/><path fill="#1f5f78" d="M18 84c2-20 14-30 30-30s28 10 30 30H18z"/><path fill="#3d8eaa" d="M34 22c2-10 10-16 14-16s12 6 14 16c-4-4-9-6-14-6s-10 2-14 6z"/></svg>`,
   family: `<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="34" cy="34" r="10" fill="#3d5c8a"/><circle cx="62" cy="34" r="10" fill="#3d5c8a"/><circle cx="48" cy="42" r="8" fill="#5b7eae"/><path fill="#3d5c8a" d="M16 74c2-14 12-20 18-20s16 6 18 20H16z"/><path fill="#3d5c8a" d="M44 74c2-14 12-20 18-20s16 6 18 20H44z"/><path fill="#5b7eae" d="M34 76c1-10 8-14 14-14s13 4 14 14H34z"/></svg>`,
-  drop: `<svg viewBox="0 0 96 96" aria-hidden="true"><path fill="#2f6f9a" d="M48 12c0 0-22 28-22 44a22 22 0 0 0 44 0C70 40 48 12 48 12z"/></svg>`,
+  pipi: `<svg viewBox="0 0 96 96" aria-hidden="true"><ellipse cx="46" cy="42" rx="20" ry="12" fill="#8a5a32"/><circle cx="70" cy="34" r="11" fill="#8a5a32"/><path fill="#8a5a32" d="M62 24c0-9 8-12 13-6-4 2-7 5-8 9z"/><ellipse cx="81" cy="38" rx="7" ry="4.5" fill="#8a5a32"/><circle cx="73" cy="32" r="2" fill="#1c2a24"/><path fill="none" stroke="#8a5a32" stroke-width="6" stroke-linecap="round" d="M58 52v24M68 52v24M36 52v24"/><path fill="none" stroke="#8a5a32" stroke-width="6" stroke-linecap="round" d="M34 48c-2-10 6-16 14-12"/><path fill="none" stroke="#1d6f9a" stroke-width="4.5" stroke-linecap="round" d="M30 50c-6 8-4 16-8 24"/><ellipse cx="20" cy="80" rx="12" ry="4.5" fill="#1d6f9a"/></svg>`,
   wait: `<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="30" fill="none" stroke="#1c2a24" stroke-width="8"/><path fill="none" stroke="#1c2a24" stroke-width="8" stroke-linecap="round" d="M48 28v22l14 8"/></svg>`,
   tea: `<svg viewBox="0 0 96 96" aria-hidden="true"><path fill="#c9843a" d="M22 34h44v28a16 16 0 0 1-16 16H38a16 16 0 0 1-16-16V34z"/><path fill="none" stroke="#1c2a24" stroke-width="6" d="M66 42h8a10 10 0 0 1 0 20h-8"/><path fill="none" stroke="#8aa094" stroke-width="4" stroke-linecap="round" d="M34 18c2 6-2 8 0 14M48 16c2 6-2 8 0 14"/></svg>`,
   coffee: `<svg viewBox="0 0 96 96" aria-hidden="true"><path fill="#6b3f2a" d="M20 32h46v30a16 16 0 0 1-16 16H36a16 16 0 0 1-16-16V32z"/><path fill="none" stroke="#1c2a24" stroke-width="6" d="M66 40h8a10 10 0 0 1 0 20h-8"/><rect x="28" y="78" width="32" height="6" rx="3" fill="#1c2a24"/></svg>`,
@@ -258,7 +258,6 @@ const ICONS = {
   hallo: `<svg viewBox="0 0 96 96" aria-hidden="true"><path fill="#e7c7a4" d="M30 78V40c0-6 8-6 8 0v18V28c0-6 8-6 8 0v30V24c0-6 8-6 8 0v34V32c0-6 8-6 8 0v30c0 12-8 20-20 20H42c-8 0-12-4-12-4z"/><path fill="none" stroke="#1c2a24" stroke-width="5" stroke-linecap="round" d="M70 22c8 4 12 12 12 20"/></svg>`,
   itch: `<svg viewBox="0 0 96 96" aria-hidden="true"><path fill="#d8b15a" d="M30 70c8-28 18-46 36-54-8 16-6 28 2 40-16-4-26 2-38 14z"/><path fill="none" stroke="#1c2a24" stroke-width="4" d="M34 62c10-6 18-4 26 2"/></svg>`,
   numb: `<svg viewBox="0 0 96 96" aria-hidden="true"><path fill="none" stroke="#1c2a24" stroke-width="6" stroke-dasharray="4 6" d="M30 70c0-18 6-30 18-34 12 4 18 16 18 34"/><circle cx="48" cy="28" r="8" fill="none" stroke="#1c2a24" stroke-width="5" stroke-dasharray="3 5"/></svg>`,
-  toilet: `<svg viewBox="0 0 96 96" aria-hidden="true"><rect x="22" y="18" width="52" height="28" rx="8" fill="#2f6f62"/><path fill="#2f6f62" d="M24 50h48v8c0 12-10 22-24 22S24 70 24 58v-8z"/><rect x="42" y="78" width="12" height="8" rx="2" fill="#2f6f62"/></svg>`,
 };
 
 const MALE_NAMES = ["xander", "bart", "arnaud", "frank", "daniel", "thomas", "david", "mark", "james", "arthur", "reed", "guy"];
@@ -853,7 +852,7 @@ function backFigure() {
   </svg>`;
 }
 
-const APP_VERSION = "1.5";
+const APP_VERSION = "1.6";
 
 function versionLabel(version) {
   return `v${version}`;
