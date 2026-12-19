@@ -22,14 +22,24 @@ The person tapping the board may have low cognitive energy, reduced reading abil
 - **Optional reading support.** Each icon can show no text, one word, or a short phrase. Caregiver labels: `Geen tekst`, `Eén woord`, `Korte zin`.
 - **Simple Sentence Builder.** Optional mode: tap a sequence of icons, then one large `Spreek uit` button plays the full sentence. `Wis` clears the strip.
 - **Progressive simplicity.** The board opens on Familie. A caregiver can hide unused topic categories for early recovery.
-- **Top Topic Menu.** A clean, high-contrast, horizontally scrollable row of extra-large icon buttons is allowed above the board. The icons are Familie, Eten & Drinken, Zorg, Lichaam, Mentaal, Communicatie, and Spullen. Show no text on those buttons. Keep the topic name in the accessible name. Do not add a second menu, settings list, or clinical jargon to that first screen.
+- **Top Topic Menu.** A clean, high-contrast row of extra-large icon buttons sits above the board and shares the full screen width. The icons are Familie, Eten & Drinken, Zorg, Lichaam, Mentaal, Communicatie, and Spullen. Show no text on those buttons. Keep the topic name in the accessible name. The small gear stays small in the middle of that row. The row may scroll sideways only when the buttons cannot keep their 88 px minimum width. Do not add a second menu, settings list, or clinical jargon to that first screen.
 - **Pinned quick-response bar.** Keep `Wacht even`, `Help`, and `Ik wil wat zeggen` reachable without hunting through topics. `Help` speaks “Help! Ik heb nu hulp nodig.” `Ik wil wat zeggen` speaks “Ik wil wat zeggen.”
-- **Personalized boards.** Family photos load from `docs/images/familie/<Name>.jpeg` and are served as `images/familie/<Name>.jpeg`. Mama has no photo and uses a high-contrast icon. If another photo fails, show a circular avatar with the person's initial.
+- **Personalized boards.** Family photos load from `docs/images/familie/<Name>.jpeg` and are served as `images/familie/<Name>.jpeg`. Mama and Dieter have no photo and use high-contrast icons. Dieter is the brother. If another photo fails, show a circular avatar with the person's initial.
 - **Body map.** The Lichaam topic has large action cards and a front/back body map with extra-large hit zones. Choosing Pijn, Jeuk, or Geen gevoel first, then a body zone, speaks the combined phrase.
 - **Voice choices.** Offer warm, natural-sounding voices. Prefer Belgian Dutch (`nl-BE`) and fall back to `nl-NL`. Keep each item's short visual `label` separate from its natural `spokenText`.
 - **iPad and iPhone speech.** Listen for voice changes, unlock audio on the first tap, and do not assign a voice object on iPadOS or iOS. Clear a stuck speech queue before the next utterance, and give WebKit a short pause after `speechSynthesis.cancel()` so the following phrase is not swallowed.
 
 Default speech language is `nl-BE`, with `nl-NL` when a Belgian voice is unavailable.
+
+## Version
+
+The version button sits in the gear popup, at the top right, next to the `Geluid` heading. The current version is `1.1`, shown as `v1.1`. Keep the version button off the speaking board.
+
+- The version lives in `docs/version.txt`, in the `tarsier-version` meta tag, in `APP_VERSION` in `docs/app.js`, on the version button, and in the `?v=` query on `styles.css` and `app.js`. Keep those five places identical.
+- Every push that changes the published site must raise the version by one tenth: `1.1`, then `1.2`, then `1.3`, and so on. Do not reuse a version number.
+- A tap on the version button speaks the version now on the device, for example “Versie 1 punt 1”, then looks for an update with no browser cache. It fetches `version.txt`, the page, `styles.css`, and `app.js` with `cache: "no-store"` and a unique query, and it clears Cache Storage and service workers.
+- If the remote version is different, reload with `location.replace` and a new query so Safari requests the new page instead of the cached one. If the version is unchanged, stay on the page after speaking it.
+- Safari must be able to update from this button. Do not rely on a normal reload alone.
 
 ## Design constraints
 
@@ -37,12 +47,12 @@ Default speech language is `nl-BE`, with `nl-NL` when a Belgian voice is unavail
 - Extra-large touch targets, at least 88×88 px, with gentle visual and audio feedback.
 - Zero flashing elements, ads, or cluttered menus.
 - Runs in the browser on a tablet, phone, or laptop. No app-store install and no complicated login to start speaking.
-- Caregiver setup stays out of the way of the speaking board, behind a small gear in the middle of the topic menu. Keep that control easy to miss. Settings may include category toggles, reading support, Sentence Builder, and the Dutch voice choice.
+- Caregiver setup stays out of the way of the speaking board, behind a small gear in the middle of the topic menu. Keep that control easy to miss. Settings may include category toggles, reading support, Sentence Builder, the Dutch voice choice, and the version button.
 
 ## Do not
 
 - Add ads, badges, streaks, notifications, or decorative motion.
 - Require an account before the board can speak.
-- Fill the first screen with settings or clinical jargon. The topic row and the quick-response bar are the only persistent controls besides the quiet gear and the reload dot.
+- Fill the first screen with settings or clinical jargon. The topic row and the quick-response bar are the only persistent controls besides the quiet gear.
 - Use small tap targets, low-contrast icons, or robotic default speech when a warmer voice is available.
 - Treat this as a general chatbot, social feed, or medical record system.

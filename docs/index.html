@@ -4,11 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#e7efe8" />
+    <meta name="tarsier-version" content="1.1" />
     <title>Tarsier Talk</title>
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=1.1" />
   </head>
   <body>
-    <button type="button" class="reload-dot" id="page-refresh" aria-label="Herlaad pagina"></button>
     <nav class="topics" id="topics" aria-label="Onderwerpen">
       <button type="button" class="gear-button" id="settings-open" aria-label="Instellingen">
         <svg viewBox="0 0 48 48" aria-hidden="true">
@@ -38,7 +38,10 @@
 
     <dialog class="settings" id="settings">
       <form method="dialog" class="settings-panel">
-        <h2>Geluid</h2>
+        <div class="settings-head">
+          <h2>Geluid</h2>
+          <button type="button" class="version-button" id="version-check" aria-label="Versie 1.1">v1.1</button>
+        </div>
         <p class="sound-warning">De stille stand moet uit staan.</p>
         <p class="sound-warning">Het volume moet hoog genoeg zijn.</p>
 
@@ -68,6 +71,6 @@
         <button type="submit" class="settings-close">Sluiten</button>
       </form>
     </dialog>
-    <script src="app.js"></script>
+    <script src="app.js?v=1.1"></script>
   </body>
 </html>

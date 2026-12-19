@@ -37,6 +37,7 @@ const BOARDS = {
     { id: "ann", label: "Ann", spokenText: "Ann", photo: "images/familie/Ann.jpeg" },
     { id: "wout", label: "Wout", spokenText: "Wout", photo: "images/familie/Wout.jpeg" },
     { id: "daan", label: "Daan", spokenText: "Daan", photo: "images/familie/Daan.jpeg" },
+    { id: "dieter", label: "Dieter", spokenText: "Dieter", icon: "brother" },
     { id: "mama", label: "Mama", spokenText: "Mama", icon: "mama" },
     { id: "allemaal", label: "Allemaal", spokenText: "Iedereen van de familie", icon: "family" },
   ],
@@ -208,6 +209,7 @@ const ICONS = {
   water: `<svg viewBox="0 0 96 96" aria-hidden="true"><path fill="#1d6f9a" d="M48 10c0 0-26 30-26 48a26 26 0 0 0 52 0C74 40 48 10 48 10z"/><path fill="#d7f1fb" d="M38 58c2 8 8 13 16 14-10 2-20-5-22-16 1-4 4-3 6 2z"/></svg>`,
   pain: `<svg viewBox="0 0 96 96" aria-hidden="true"><path fill="#c44536" d="M52 8 28 52h18L40 88l32-48H52z"/></svg>`,
   mama: `<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="30" r="14" fill="#8a4a62"/><path fill="#8a4a62" d="M20 84c2-20 14-30 28-30s26 10 28 30H20z"/><path fill="#c44536" d="M64 16c2-5 9-5 11 1 2-6 9-6 11-1 0 7-11 13-11 13S64 23 64 16z"/></svg>`,
+  brother: `<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="28" r="14" fill="#1f5f78"/><path fill="#1f5f78" d="M18 84c2-20 14-30 30-30s28 10 30 30H18z"/><path fill="#3d8eaa" d="M34 22c2-10 10-16 14-16s12 6 14 16c-4-4-9-6-14-6s-10 2-14 6z"/></svg>`,
   family: `<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="34" cy="34" r="10" fill="#3d5c8a"/><circle cx="62" cy="34" r="10" fill="#3d5c8a"/><circle cx="48" cy="42" r="8" fill="#5b7eae"/><path fill="#3d5c8a" d="M16 74c2-14 12-20 18-20s16 6 18 20H16z"/><path fill="#3d5c8a" d="M44 74c2-14 12-20 18-20s16 6 18 20H44z"/><path fill="#5b7eae" d="M34 76c1-10 8-14 14-14s13 4 14 14H34z"/></svg>`,
   drop: `<svg viewBox="0 0 96 96" aria-hidden="true"><path fill="#2f6f9a" d="M48 12c0 0-22 28-22 44a22 22 0 0 0 44 0C70 40 48 12 48 12z"/></svg>`,
   wait: `<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="30" fill="none" stroke="#1c2a24" stroke-width="8"/><path fill="none" stroke="#1c2a24" stroke-width="8" stroke-linecap="round" d="M48 28v22l14 8"/></svg>`,
@@ -828,13 +830,89 @@ function backFigure() {
   </svg>`;
 }
 
+const APP_VERSION = "1.1";
+
+function versionLabel(version) {
+  return `v${version}`;
+}
+
+function spokenVersion(version) {
+  return `Versie ${version.replace(".", " punt ")}`;
+}
+
+function showVersion(version) {
+  const button = document.getElementById("version-check");
+  button.textContent = versionLabel(version);
+  button.setAttribute("aria-label", `Versie ${version}`);
+}
+
+function freshUrl(path) {
+  const url = new URL(path, location.href);
+  url.searchParams.set("vers", String(Date.now()));
+  return url.href;
+}
+
+async function fetchFresh(path) {
+  const response = await fetch(freshUrl(path), {
+    cache: "no-store",
+    credentials: "same-origin",
+    headers: {
+      "Cache-Control": "no-cache",
+      Pragma: "no-cache",
+    },
+  });
+  if (!response.ok) throw new Error("update");
+  return response;
+}
+
+async function clearStoredCopies() {
+  if ("caches" in window) {
+    const names = await caches.keys();
+    await Promise.all(names.map((name) => caches.delete(name)));
+  }
+  if ("serviceWorker" in navigator) {
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(registrations.map((registration) => registration.unregister()));
+  }
+}
+
+async function checkForUpdate(button) {
+  speak(spokenVersion(APP_VERSION), button);
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  try {
+    await clearStoredCopies();
+    const remote = (await (await fetchFresh("version.txt")).text()).trim();
+    await Promise.all([
+      fetchFresh("./").catch(() => {}),
+      fetchFresh("index.html").catch(() => {}),
+      fetchFresh(`styles.css?v=${remote}`).catch(() => {}),
+      fetchFresh(`app.js?v=${remote}`).catch(() => {}),
+    ]);
+    if (remote && remote !== APP_VERSION) {
+      const page = new URL(location.href);
+      page.searchParams.set("v", remote);
+      page.searchParams.set("vernieuw", String(Date.now()));
+      page.hash = "";
+      location.replace(page.href);
+      return;
+    }
+  } catch (error) {
+    // The spoken version already told the caregiver what this page is running.
+  }
+  button.disabled = false;
+  button.removeAttribute("aria-busy");
+}
+
 function renderTopics() {
   const gear = document.getElementById("settings-open");
   const topics = visibleTopics();
   const middle = Math.floor(topics.length / 2);
   topicsEl.replaceChildren();
   topics.forEach((topic, index) => {
-    if (index === middle) topicsEl.append(gear);
+    if (index === middle) {
+      topicsEl.append(gear);
+    }
     const button = document.createElement("button");
     button.type = "button";
     button.className = "topic";
@@ -937,37 +1015,12 @@ document.getElementById("clear-sentence").addEventListener("click", () => {
   renderSentence();
 });
 
-document.getElementById("page-refresh").addEventListener("click", async (event) => {
+showVersion(APP_VERSION);
+
+document.getElementById("version-check").addEventListener("click", (event) => {
   event.preventDefault();
   event.stopPropagation();
-  const button = event.currentTarget;
-  button.disabled = true;
-  button.setAttribute("aria-busy", "true");
-  try {
-    if ("caches" in window) {
-      const names = await caches.keys();
-      await Promise.all(names.map((name) => caches.delete(name)));
-    }
-    if ("serviceWorker" in navigator) {
-      const registrations = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(registrations.map((registration) => registration.unregister()));
-    }
-    const stamp = Date.now();
-    const page = new URL(location.href);
-    page.searchParams.set("vernieuw", String(stamp));
-    page.hash = "";
-    const assets = [
-      page.href,
-      new URL("styles.css", location.href).href,
-      new URL("app.js", location.href).href,
-    ];
-    await Promise.all(
-      assets.map((url) => fetch(url, { cache: "reload", credentials: "same-origin" }).catch(() => {}))
-    );
-    location.replace(page.href);
-  } catch (error) {
-    location.reload();
-  }
+  checkForUpdate(event.currentTarget);
 });
 
 voiceSelect.addEventListener("change", () => {

@@ -10,7 +10,7 @@ Inspired by the tarsier—a small, gentle primate known for its large, expressiv
 
 **Tap to Speak.** The screen opens on Familie. Tapping an icon immediately speaks a natural Dutch phrase. Each item keeps a short visual label separate from the spoken sentence.
 
-**Top Topic Menu.** A calm, high-contrast row of large icon buttons sits above the board, with no text: Familie, Eten & Drinken, Zorg, Lichaam, Mentaal, Communicatie, and Spullen. The row scrolls sideways on a narrow screen. A caregiver can hide unused topics for early recovery.
+**Top Topic Menu.** A calm, high-contrast row of large icon buttons sits above the board and shares the full screen width, with no text: Familie, Eten & Drinken, Zorg, Lichaam, Mentaal, Communicatie, and Spullen. The small gear stays in the middle of that row. On a narrow screen the row can still scroll sideways. A caregiver can hide unused topics for early recovery.
 
 **Quick responses.** `Wacht even`, `Help`, and `Ik wil wat zeggen` stay pinned at the bottom. Help speaks “Help! Ik heb nu hulp nodig.”
 
@@ -20,7 +20,7 @@ Inspired by the tarsier—a small, gentle primate known for its large, expressiv
 
 **Progressive Simplicity.** The first screen stays on Familie. Caregivers or speech therapists can hide the other topics and bring them back as the user's cognitive energy improves.
 
-**Family photos.** Portraits load from `docs/images/familie/`, for example `images/familie/Kristof.jpeg`. Mama uses an icon. If another photo is missing, the board shows a circular avatar with that person's initial.
+**Family photos.** Portraits load from `docs/images/familie/`, for example `images/familie/Kristof.jpeg`. Mama and Dieter use icons. Dieter is the brother. If another photo is missing, the board shows a circular avatar with that person's initial.
 
 **Body map.** The Lichaam topic combines large need buttons with a front and back body map. After choosing Pijn, Jeuk, or Geen gevoel, a tap on a body zone speaks the combined phrase, such as “Ik heb pijn aan mijn hoofd.”
 
@@ -60,7 +60,7 @@ python3 -m http.server --directory docs 8080
 
 Then visit [http://localhost:8080/](http://localhost:8080/).
 
-Family photos belong in [`docs/images/familie/`](docs/images/familie/). Use the person's name as the file name, such as `Kristof.jpeg`.
+Family photos belong in [`docs/images/familie/`](docs/images/familie/). Use the person's name as the file name, such as `Kristof.jpeg`. Mama and Dieter have no photo and use icons.
 
 On iPhone and iPad, Safari uses the voices installed on that device. Prefer Nederlands (België). If that voice is missing, download Nederlands (Nederland) in Settings → Accessibility → Spoken Content → Voices. Also turn Silent Mode off and raise the volume: iOS can mute browser speech while other apps still play.
 
