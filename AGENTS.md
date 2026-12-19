@@ -33,13 +33,13 @@ Default speech language is `nl-BE`, with `nl-NL` when a Belgian voice is unavail
 
 ## Version
 
-The version button sits in the gear popup, at the top right, next to the `Geluid` heading. The current version is `1.1`, shown as `v1.1`. Keep the version button off the speaking board.
+The version button sits in the gear popup, at the top right, next to the `Geluid` heading. The current version is `1.2`, shown as `v1.2`. Keep the version button off the speaking board.
 
 - The version lives in `docs/version.txt`, in the `tarsier-version` meta tag, in `APP_VERSION` in `docs/app.js`, on the version button, and in the `?v=` query on `styles.css` and `app.js`. Keep those five places identical.
 - Every push that changes the published site must raise the version by one tenth: `1.1`, then `1.2`, then `1.3`, and so on. Do not reuse a version number.
-- A tap on the version button speaks the version now on the device, for example “Versie 1 punt 1”, then looks for an update with no browser cache. It fetches `version.txt`, the page, `styles.css`, and `app.js` with `cache: "no-store"` and a unique query, and it clears Cache Storage and service workers.
-- If the remote version is different, reload with `location.replace` and a new query so Safari requests the new page instead of the cached one. If the version is unchanged, stay on the page after speaking it.
-- Safari must be able to update from this button. Do not rely on a normal reload alone.
+- The version button must not speak. A tap forces real HTTP requests to the server for the whole page: `version.txt`, the HTML, `styles.css`, `app.js`, and the family photos. Those requests use `cache: "no-store"`, no-cache headers, and a unique query, and the tap also clears Cache Storage and service workers.
+- After those requests, always reload with `location.replace` and a new query so Safari asks the server for the page again. Do not stay on the current page, and do not rely on a normal reload alone.
+- Safari must be able to download the newest page from this button. The browser cache must not be used.
 
 ## Design constraints
 

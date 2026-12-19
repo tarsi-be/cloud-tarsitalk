@@ -830,14 +830,10 @@ function backFigure() {
   </svg>`;
 }
 
-const APP_VERSION = "1.1";
+const APP_VERSION = "1.2";
 
 function versionLabel(version) {
   return `v${version}`;
-}
-
-function spokenVersion(version) {
-  return `Versie ${version.replace(".", " punt ")}`;
 }
 
 function showVersion(version) {
@@ -846,18 +842,18 @@ function showVersion(version) {
   button.setAttribute("aria-label", `Versie ${version}`);
 }
 
-function freshUrl(path) {
+function freshUrl(path, stamp) {
   const url = new URL(path, location.href);
-  url.searchParams.set("vers", String(Date.now()));
+  url.searchParams.set("vers", stamp);
   return url.href;
 }
 
-async function fetchFresh(path) {
-  const response = await fetch(freshUrl(path), {
+async function fetchFresh(path, stamp) {
+  const response = await fetch(freshUrl(path, stamp), {
     cache: "no-store",
     credentials: "same-origin",
     headers: {
-      "Cache-Control": "no-cache",
+      "Cache-Control": "no-cache, no-store, must-revalidate",
       Pragma: "no-cache",
     },
   });
@@ -876,32 +872,34 @@ async function clearStoredCopies() {
   }
 }
 
-async function checkForUpdate(button) {
-  speak(spokenVersion(APP_VERSION), button);
+function pageAssets() {
+  const photos = (BOARDS.familie || [])
+    .filter((item) => item.photo)
+    .map((item) => item.photo);
+  return ["./", "index.html", "version.txt", "styles.css", "app.js", ...photos];
+}
+
+function freshPageUrl(stamp, version) {
+  const page = new URL(location.href);
+  page.searchParams.set("v", version || APP_VERSION);
+  page.searchParams.set("vernieuw", stamp);
+  page.hash = "";
+  return page.href;
+}
+
+async function forceFreshPage(button) {
   button.disabled = true;
   button.setAttribute("aria-busy", "true");
+  const stamp = String(Date.now());
+  let remote = APP_VERSION;
   try {
     await clearStoredCopies();
-    const remote = (await (await fetchFresh("version.txt")).text()).trim();
-    await Promise.all([
-      fetchFresh("./").catch(() => {}),
-      fetchFresh("index.html").catch(() => {}),
-      fetchFresh(`styles.css?v=${remote}`).catch(() => {}),
-      fetchFresh(`app.js?v=${remote}`).catch(() => {}),
-    ]);
-    if (remote && remote !== APP_VERSION) {
-      const page = new URL(location.href);
-      page.searchParams.set("v", remote);
-      page.searchParams.set("vernieuw", String(Date.now()));
-      page.hash = "";
-      location.replace(page.href);
-      return;
-    }
+    remote = (await (await fetchFresh("version.txt", stamp)).text()).trim() || APP_VERSION;
+    await Promise.all(pageAssets().map((path) => fetchFresh(path, stamp).catch(() => {})));
   } catch (error) {
-    // The spoken version already told the caregiver what this page is running.
+    // Still open a new URL so Safari asks the server again.
   }
-  button.disabled = false;
-  button.removeAttribute("aria-busy");
+  location.replace(freshPageUrl(stamp, remote));
 }
 
 function renderTopics() {
@@ -1020,7 +1018,7 @@ showVersion(APP_VERSION);
 document.getElementById("version-check").addEventListener("click", (event) => {
   event.preventDefault();
   event.stopPropagation();
-  checkForUpdate(event.currentTarget);
+  forceFreshPage(event.currentTarget);
 });
 
 voiceSelect.addEventListener("change", () => {
