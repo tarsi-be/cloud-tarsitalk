@@ -41,18 +41,6 @@ const BOARDS = {
     { id: "mama", label: "Mama", spokenText: "Mama", icon: "mama" },
     { id: "allemaal", label: "Allemaal", spokenText: "Iedereen van de familie", icon: "family" },
   ],
-  zorg: [
-    { id: "dokter", label: "Dokter", spokenText: "Ik wil de dokter spreken.", icon: "doctor" },
-    { id: "verpleger", label: "Verpleger", spokenText: "Verpleging, alsjeblieft.", icon: "nurse" },
-    { id: "kine", label: "Kine", spokenText: "Kinesist", icon: "kine" },
-    { id: "medicatie", label: "Medicatie", spokenText: "Medicatie", icon: "pill" },
-    { id: "bed", label: "Bed", spokenText: "Ik wil in bed liggen.", icon: "bed" },
-    { id: "zetel", label: "Zetel", spokenText: "Ik wil in de zetel zitten.", icon: "chair" },
-    { id: "kussen", label: "Kussen", spokenText: "Kan je mijn kussen goed leggen?", icon: "pillow" },
-    { id: "deken", label: "Deken", spokenText: "Ik wil graag een deken.", icon: "blanket" },
-    { id: "douchen", label: "Douchen", spokenText: "Ik wil graag douchen.", icon: "shower" },
-    { id: "revalidatie", label: "Revalidatie", spokenText: "Revalidatie", icon: "rehab" },
-  ],
   mentaal: [
     { id: "blij", label: "Blij", spokenText: "Ik ben blij.", emoji: "😊" },
     { id: "rustig", label: "Rustig", spokenText: "Ik voel mij rustig.", emoji: "😌" },
@@ -116,6 +104,33 @@ const ETEN = [
       { id: "groenten", label: "Groenten", spokenText: "Groenten", icon: "groenten" },
       { id: "fruit", label: "Fruit", spokenText: "Fruit", icon: "fruit" },
       { id: "brood", label: "Brood", spokenText: "Brood", icon: "bread" },
+    ],
+  },
+];
+
+const ZORG = [
+  {
+    title: "",
+    items: [
+      { id: "vraag", label: "Vraag", spokenText: "Vraag", icon: "vraag" },
+      { id: "haal", label: "Haal", spokenText: "Haal", icon: "haal" },
+      { id: "ikwil", label: "Ik wil", spokenText: "Ik wil", icon: "ikwil" },
+      { id: "hallo", label: "Hallo", spokenText: "Hallo", icon: "hallo" },
+    ],
+  },
+  {
+    title: "",
+    items: [
+      { id: "dokter", label: "Dokter", spokenText: "Dokter", icon: "doctor" },
+      { id: "verpleger", label: "Verpleger", spokenText: "Verpleger", icon: "nurse" },
+      { id: "kine", label: "Kine", spokenText: "Kine", icon: "kine" },
+      { id: "medicatie", label: "Medicatie", spokenText: "Medicatie", icon: "pill" },
+      { id: "bed", label: "Bed", spokenText: "Bed", icon: "bed" },
+      { id: "zetel", label: "Zetel", spokenText: "Zetel", icon: "chair" },
+      { id: "kussen", label: "Kussen", spokenText: "Kussen", icon: "pillow" },
+      { id: "deken", label: "Deken", spokenText: "Deken", icon: "blanket" },
+      { id: "douchen", label: "Douchen", spokenText: "Douchen", icon: "shower" },
+      { id: "revalidatie", label: "Revalidatie", spokenText: "Revalidatie", icon: "rehab" },
     ],
   },
 ];
@@ -229,7 +244,7 @@ const ICONS = {
   stop: `<svg viewBox="0 0 96 96" aria-hidden="true"><path fill="#e7c7a4" d="M30 78V40c0-6 8-6 8 0v18V28c0-6 8-6 8 0v30V24c0-6 8-6 8 0v34V32c0-6 8-6 8 0v30c0 12-8 20-20 20H42c-8 0-12-4-12-4z"/></svg>`,
   doctor: `<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="30" r="14" fill="#3d5c8a"/><path fill="#3d5c8a" d="M22 82c2-20 12-28 26-28s24 8 26 28H22z"/><path fill="none" stroke="#1c2a24" stroke-width="5" d="M34 58c8 10 20 10 28 0"/><circle cx="62" cy="62" r="6" fill="#c44536"/></svg>`,
   nurse: `<svg viewBox="0 0 96 96" aria-hidden="true"><rect x="28" y="18" width="40" height="16" rx="4" fill="#fffdf8" stroke="#1c2a24" stroke-width="4"/><path fill="#c44536" d="M44 20h8v12h-8zM40 24h16v4H40z"/><circle cx="48" cy="48" r="12" fill="#3d5c8a"/><path fill="#3d5c8a" d="M24 84c2-16 12-22 24-22s22 6 24 22H24z"/></svg>`,
-  kine: `<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="34" cy="24" r="10" fill="#2f6f62"/><path fill="none" stroke="#2f6f62" stroke-width="8" stroke-linecap="round" d="M34 36v18l16 10 14-20M50 54l-8 24M42 64l22 8"/></svg>`,
+  kine: `<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="30" cy="58" r="18" fill="none" stroke="#2f6f62" stroke-width="7"/><circle cx="30" cy="58" r="5" fill="#2f6f62"/><path fill="none" stroke="#2f6f62" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M30 58h28l10-22h12M58 58l8 18M42 40h16M46 40V28h-8"/><path fill="#2f6f62" d="M18 80h60v6H18z"/><path fill="none" stroke="#1c2a24" stroke-width="5" stroke-linecap="round" d="M66 36h10"/></svg>`,
   pill: `<svg viewBox="0 0 96 96" aria-hidden="true"><rect x="18" y="36" width="60" height="24" rx="12" fill="#c44536"/><rect x="48" y="36" width="30" height="24" rx="12" fill="#f0d2c4"/></svg>`,
   bed: `<svg viewBox="0 0 96 96" aria-hidden="true"><rect x="14" y="46" width="68" height="18" rx="4" fill="#3d5c8a"/><rect x="18" y="34" width="22" height="14" rx="4" fill="#d7e6d4"/><path fill="#1c2a24" d="M16 64h6v14h-6zm58 0h6v14h-6z"/></svg>`,
   chair: `<svg viewBox="0 0 96 96" aria-hidden="true"><path fill="#6b3f2a" d="M24 28h12v28h28V40h10v40H64V68H34v12H24z"/></svg>`,
@@ -237,6 +252,10 @@ const ICONS = {
   blanket: `<svg viewBox="0 0 96 96" aria-hidden="true"><path fill="#5b7eae" d="M16 28h64v44H16z"/><path fill="none" stroke="#fffdf8" stroke-width="4" d="M16 42h64M16 56h64"/></svg>`,
   shower: `<svg viewBox="0 0 96 96" aria-hidden="true"><path fill="none" stroke="#1c2a24" stroke-width="6" d="M48 14v16"/><path fill="#3d5c8a" d="M28 30h40l-6 12H34z"/><path fill="none" stroke="#1d6f9a" stroke-width="4" stroke-linecap="round" d="M36 50v16M48 52v18M60 50v16"/></svg>`,
   rehab: `<svg viewBox="0 0 96 96" aria-hidden="true"><path fill="none" stroke="#2f6f62" stroke-width="8" stroke-linecap="round" d="M20 72h18V56h18V40h18V24"/></svg>`,
+  vraag: `<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="32" fill="#3d5c8a"/><path fill="#fffdf8" d="M40 34c0-8 6-13 14-13 9 0 15 5 15 13 0 6-3 9-8 12-4 3-5 5-5 9h-8c0-7 2-10 7-13 4-3 5-5 5-8 0-3-2-5-6-5s-6 2-6 5h-8zm8 30h10v10H48V64z"/></svg>`,
+  haal: `<svg viewBox="0 0 96 96" aria-hidden="true"><path fill="#1d6f9a" d="M58 22h22v10H58z"/><path fill="#d7f1fb" d="M60 32h18v28a9 9 0 0 1-18 0V32z"/><path fill="#e7c7a4" d="M18 70V46c0-5 7-5 7 0v12V36c0-5 7-5 7 0v22V32c0-5 7-5 7 0v26V38c0-5 7-5 7 0v24c0 10-6 16-16 16H28c-6 0-10-3-10-8z"/></svg>`,
+  ikwil: `<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="36" cy="28" r="12" fill="#2f6f62"/><path fill="#2f6f62" d="M16 82c2-18 10-26 20-26s18 8 20 26H16z"/><path fill="none" stroke="#1c2a24" stroke-width="6" stroke-linecap="round" d="M58 40h22M70 28l12 12-12 12"/></svg>`,
+  hallo: `<svg viewBox="0 0 96 96" aria-hidden="true"><path fill="#e7c7a4" d="M30 78V40c0-6 8-6 8 0v18V28c0-6 8-6 8 0v30V24c0-6 8-6 8 0v34V32c0-6 8-6 8 0v30c0 12-8 20-20 20H42c-8 0-12-4-12-4z"/><path fill="none" stroke="#1c2a24" stroke-width="5" stroke-linecap="round" d="M70 22c8 4 12 12 12 20"/></svg>`,
   itch: `<svg viewBox="0 0 96 96" aria-hidden="true"><path fill="#d8b15a" d="M30 70c8-28 18-46 36-54-8 16-6 28 2 40-16-4-26 2-38 14z"/><path fill="none" stroke="#1c2a24" stroke-width="4" d="M34 62c10-6 18-4 26 2"/></svg>`,
   numb: `<svg viewBox="0 0 96 96" aria-hidden="true"><path fill="none" stroke="#1c2a24" stroke-width="6" stroke-dasharray="4 6" d="M30 70c0-18 6-30 18-34 12 4 18 16 18 34"/><circle cx="48" cy="28" r="8" fill="none" stroke="#1c2a24" stroke-width="5" stroke-dasharray="3 5"/></svg>`,
   toilet: `<svg viewBox="0 0 96 96" aria-hidden="true"><rect x="22" y="18" width="52" height="28" rx="8" fill="#2f6f62"/><path fill="#2f6f62" d="M24 50h48v8c0 12-10 22-24 22S24 70 24 58v-8z"/><rect x="42" y="78" width="12" height="8" rx="2" fill="#2f6f62"/></svg>`,
@@ -618,8 +637,12 @@ function addToSentence(item) {
   renderSentence();
 }
 
+function speaksSeparateWords() {
+  return activeTopic === "eten" || activeTopic === "zorg";
+}
+
 function composing() {
-  return prefs.sentenceBuilder && activeTopic !== "eten";
+  return prefs.sentenceBuilder && !speaksSeparateWords();
 }
 
 function renderSentence() {
@@ -949,7 +972,7 @@ function renderTopics() {
     button.setAttribute("aria-current", topic.id === activeTopic ? "true" : "false");
     button.innerHTML = `<span class="topic-icon" aria-hidden="true">${topic.icon}</span>`;
     button.addEventListener("click", () => {
-      if (topic.id !== activeTopic && (!prefs.sentenceBuilder || topic.id === "eten")) sentence = [];
+      if (topic.id !== activeTopic && (!prefs.sentenceBuilder || topic.id === "eten" || topic.id === "zorg")) sentence = [];
       activeTopic = topic.id;
       bodySymptom = null;
       selectedPart = null;
@@ -979,8 +1002,8 @@ function renderBoard() {
     boardEl.append(renderBody());
     return;
   }
-  if (activeTopic === "eten" || activeTopic === "communicatie") {
-    const groups = activeTopic === "eten" ? ETEN : COMMUNICATIE;
+  if (activeTopic === "eten" || activeTopic === "zorg" || activeTopic === "communicatie") {
+    const groups = activeTopic === "eten" ? ETEN : activeTopic === "zorg" ? ZORG : COMMUNICATIE;
     for (const group of groups) {
       const section = document.createElement("section");
       section.className = "group";

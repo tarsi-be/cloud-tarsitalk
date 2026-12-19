@@ -385,13 +385,13 @@ body.reading-none .zone .zone-label {
 .settings-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   margin: 0 0 8px;
 }
 
 .settings-head h2 {
   margin: 0;
+  flex: 1;
 }
 
 .settings h2,
@@ -399,7 +399,7 @@ body.reading-none .zone .zone-label {
   margin: 0 0 8px;
 }
 
-.settings h2:not(:first-child) {
+.settings h2:not(.settings-head h2) {
   margin-top: 22px;
 }
 
@@ -420,6 +420,11 @@ body.reading-none .zone .zone-label {
   padding: 8px 18px;
   border-radius: 999px;
   font-size: 1.05rem;
+}
+
+.settings-close-top {
+  margin-top: 0;
+  flex: 0 0 auto;
 }
 
 .sound-warning {

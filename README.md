@@ -16,7 +16,7 @@ Inspired by the tarsier—a small, gentle primate known for its large, expressiv
 
 **Optional Reading Support.** Each icon can show no text, one word, or a short phrase. In caregiver settings these choices are labeled `Geen tekst`, `Eén woord`, and `Korte zin`.
 
-**Simple Sentence Builder (Optional Mode).** When this mode is on, taps add chips to a strip at the top. One large `Spreek uit` button plays the full sentence, and `Wis` clears the strip. Eten & Drinken always speaks separate words immediately and does not show that strip.
+**Simple Sentence Builder (Optional Mode).** When this mode is on, taps add chips to a strip at the top. One large `Spreek uit` button plays the full sentence, and `Wis` clears the strip. Eten & Drinken and Zorg always speak separate words immediately and do not show that strip. Zorg starts with `Vraag`, `Haal`, `Ik wil`, and `Hallo`, then the other care buttons.
 
 **Progressive Simplicity.** The first screen stays on Familie. Caregivers or speech therapists can hide the other topics and bring them back as the user's cognitive energy improves.
 

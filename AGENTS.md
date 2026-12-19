@@ -22,6 +22,7 @@ The person tapping the board may have low cognitive energy, reduced reading abil
 - **Optional reading support.** Each icon can show no text, one word, or a short phrase. Caregiver labels: `Geen tekst`, `Eén woord`, `Korte zin`.
 - **Simple Sentence Builder.** Optional mode: tap a sequence of icons, then one large `Spreek uit` button plays the full sentence. `Wis` clears the strip.
 - **Eten & Drinken.** This topic always speaks separate words immediately. Do not show `Spreek uit`, `Wis`, or the sentence strip on this page, even when Sentence Builder is on.
+- **Zorg.** This topic always speaks separate words immediately. Put `Vraag`, `Haal`, `Ik wil`, and `Hallo` first at the top, then the existing care buttons below as separate words. Do not show `Spreek uit`, `Wis`, or the sentence strip on this page, even when Sentence Builder is on.
 - **Progressive simplicity.** The board opens on Familie. A caregiver can hide unused topic categories for early recovery.
 - **Top Topic Menu.** A clean, high-contrast row of extra-large icon buttons sits above the board and shares the full screen width. The icons are Familie, Eten & Drinken, Zorg, Lichaam, Mentaal, Communicatie, and Spullen. Show no text on those buttons. Keep the topic name in the accessible name. The small gear stays small in the middle of that row. The row may scroll sideways only when the buttons cannot keep their 88 px minimum width. Do not add a second menu, settings list, or clinical jargon to that first screen.
 - **Pinned quick-response bar.** Keep `Wacht even`, `Help`, and `Ik wil wat zeggen` reachable without hunting through topics. `Help` speaks “Help! Ik heb nu hulp nodig.” `Ik wil wat zeggen` speaks “Ik wil wat zeggen.”
@@ -50,7 +51,7 @@ The version button sits in the gear popup, at the top right, next to the `Geluid
 - Extra-large touch targets, at least 88×88 px, with gentle visual and audio feedback.
 - Zero flashing elements, ads, or cluttered menus.
 - Runs in the browser on a tablet, phone, or laptop. No app-store install and no complicated login to start speaking.
-- Caregiver setup stays out of the way of the speaking board, behind a small gear in the middle of the topic menu. Keep that control easy to miss. Settings may include category toggles, reading support, Sentence Builder, the Dutch voice choice, and the version button.
+- Caregiver setup stays out of the way of the speaking board, behind a small gear in the middle of the topic menu. Keep that control easy to miss. Settings may include category toggles, reading support, Sentence Builder, the Dutch voice choice, and the version button. Put a `Sluiten` button at the top left of the gear popup and keep the existing `Sluiten` button at the bottom.
 
 ## Do not
 
