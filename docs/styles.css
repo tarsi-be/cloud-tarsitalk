@@ -122,6 +122,9 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
 }
 
 .topic[aria-current="true"] {
@@ -213,6 +216,8 @@ body {
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
 }
 
 .tile:active,
@@ -299,6 +304,35 @@ body.reading-none .zone .zone-label {
   line-height: 1.15;
   padding: 8px 10px;
   text-align: center;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.tile:focus:not(:focus-visible),
+.quick:focus:not(:focus-visible),
+.topic:focus:not(:focus-visible),
+.zone:focus:not(:focus-visible) {
+  outline: none;
+}
+
+@media (hover: none) {
+  .tile:hover,
+  .quick:hover {
+    background: var(--card);
+  }
+
+  .tile.emergency:hover,
+  .quick.emergency:hover {
+    background: #fff4f1;
+  }
+
+  .tile.is-speaking:hover,
+  .quick.is-speaking:hover,
+  .tile.is-selected:hover,
+  .zone.is-selected:hover {
+    background: var(--pressed);
+  }
 }
 
 .body-layout {

@@ -667,15 +667,53 @@ function activateItem(item, tile, options = {}) {
 
 function bindActivate(button, handler) {
   let last = 0;
-  const run = (event) => {
-    event.preventDefault();
+  let pointerId = null;
+  let startX = 0;
+  let startY = 0;
+  let moved = false;
+
+  const activate = () => {
     const now = Date.now();
     if (now - last < 450) return;
     last = now;
     handler();
+    if (document.activeElement === button) button.blur();
   };
-  button.addEventListener("pointerup", run);
-  button.addEventListener("click", run);
+
+  button.addEventListener("pointerdown", (event) => {
+    pointerId = event.pointerId;
+    startX = event.clientX;
+    startY = event.clientY;
+    moved = false;
+  });
+
+  button.addEventListener("pointermove", (event) => {
+    if (pointerId !== event.pointerId) return;
+    const dx = event.clientX - startX;
+    const dy = event.clientY - startY;
+    if ((dx * dx) + (dy * dy) > 144) moved = true;
+  });
+
+  button.addEventListener("pointerup", (event) => {
+    if (pointerId !== event.pointerId) return;
+    pointerId = null;
+    if (moved) return;
+    activate();
+  });
+
+  button.addEventListener("pointercancel", () => {
+    pointerId = null;
+    moved = true;
+  });
+
+  button.addEventListener("click", (event) => {
+    event.preventDefault();
+    if (moved) {
+      moved = false;
+      return;
+    }
+    activate();
+  });
 }
 
 function tileVisual(item) {
@@ -852,7 +890,7 @@ function backFigure() {
   </svg>`;
 }
 
-const APP_VERSION = "1.7";
+const APP_VERSION = "1.8";
 
 function versionLabel(version) {
   return `v${version}`;
@@ -984,7 +1022,7 @@ function renderTopics() {
     button.setAttribute("aria-label", topic.label);
     button.setAttribute("aria-current", topic.id === activeTopic ? "true" : "false");
     button.innerHTML = `<span class="topic-icon" aria-hidden="true">${topic.icon}</span>`;
-    button.addEventListener("click", () => {
+    bindActivate(button, () => {
       if (topic.id !== activeTopic && (!prefs.sentenceBuilder || topic.id === "eten" || topic.id === "zorg")) sentence = [];
       activeTopic = topic.id;
       bodySymptom = null;

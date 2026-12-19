@@ -18,7 +18,7 @@ The person tapping the board may have low cognitive energy, reduced reading abil
 
 ## Product behavior
 
-- **Tap to Speak.** A clean grid of recognizable icons. A tap speaks that icon immediately with natural text-to-speech.
+- **Tap to Speak.** A clean grid of recognizable icons. A tap speaks that icon immediately with natural text-to-speech. On a tablet or phone the first tap must speak. Do not leave the button selected or green after the tap. A swipe or pan must still scroll the page.
 - **Optional reading support.** Each icon can show no text, one word, or a short phrase. Caregiver labels: `Geen tekst`, `Eén woord`, `Korte zin`.
 - **Simple Sentence Builder.** Optional mode: tap a sequence of icons, then one large `Spreek uit` button plays the full sentence. `Wis` clears the strip.
 - **Eten & Drinken.** This topic always speaks separate words immediately. Do not show `Spreek uit`, `Wis`, or the sentence strip on this page, even when Sentence Builder is on.
@@ -35,13 +35,13 @@ Default speech language is `nl-BE`, with `nl-NL` when a Belgian voice is unavail
 
 ## Version
 
-The version button sits in the gear popup, at the top right, next to the `Geluid` heading. The current version is `1.7`, shown as `v1.7`. Keep the version button off the speaking board.
+The version button sits in the gear popup, at the top right, next to the `Geluid` heading. The current version is `1.8`, shown as `v1.8`. Keep the version button off the speaking board.
 
 - The version lives in `docs/version.txt`, in the `tarsier-version` meta tag, in `APP_VERSION` in `docs/app.js`, on the version button, and in the `?v=` query on `styles.css` and `app.js`. Keep those five places identical.
 - Every push that changes the published site must raise the version by one tenth: `1.1`, then `1.2`, then `1.3`, and so on. Do not reuse a version number.
 - The site is hosted on GitHub Pages as a fully static website: [https://tarsi-be.github.io/cloud-tarsitalk](https://tarsi-be.github.io/cloud-tarsitalk). There is no server-side cache control, rewrite rule, or header we can change. GitHub Pages always sends `Cache-Control: max-age=600`.
 - `index.html` already asks not to be cached with meta tags. Safari ignores those tags and follows the GitHub Pages header. Do not expect meta tags to make the index uncached.
-- Query strings do not bust the GitHub Pages cache. `index.html`, `index.html?v=1.7`, and `index.html?vernieuw=...` are the same cached file. Do not use unique query arguments as the update method.
+- Query strings do not bust the GitHub Pages cache. `index.html`, `index.html?v=1.8`, and `index.html?vernieuw=...` are the same cached file. Do not use unique query arguments as the update method.
 - The version button must not speak. A tap must finish quickly on iPhone Safari. Do not wait on photo downloads, and do not let a stuck `fetch` keep the old page on screen. Use a hard timeout of about 2 seconds, then reopen the page even if a download is still running.
 - Do not reopen the same cached URL. Safari can keep `/cloud-tarsitalk/` and `/cloud-tarsitalk/index.html` as separate browser copies. After an update, switch between those two paths with `location.replace`.
 - Bypass the browser cache from the client only: register the network-first `docs/sw.js` worker, ask that worker to update, reload `index.html`, `version.txt`, `styles.css`, `app.js`, and `sw.js` with `cache: "reload"`, clear Cache Storage, then open the other page path. The worker must fetch from the network with `cache: "no-store"` and must not keep an old copy of the board.
