@@ -619,7 +619,7 @@ function addToSentence(item) {
 }
 
 function composing() {
-  return prefs.sentenceBuilder || activeTopic === "eten";
+  return prefs.sentenceBuilder && activeTopic !== "eten";
 }
 
 function renderSentence() {
@@ -830,7 +830,7 @@ function backFigure() {
   </svg>`;
 }
 
-const APP_VERSION = "1.2";
+const APP_VERSION = "1.3";
 
 function versionLabel(version) {
   return `v${version}`;
@@ -919,7 +919,7 @@ function renderTopics() {
     button.setAttribute("aria-current", topic.id === activeTopic ? "true" : "false");
     button.innerHTML = `<span class="topic-icon" aria-hidden="true">${topic.icon}</span>`;
     button.addEventListener("click", () => {
-      if (topic.id !== activeTopic && !prefs.sentenceBuilder) sentence = [];
+      if (topic.id !== activeTopic && (!prefs.sentenceBuilder || topic.id === "eten")) sentence = [];
       activeTopic = topic.id;
       bodySymptom = null;
       selectedPart = null;

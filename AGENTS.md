@@ -21,6 +21,7 @@ The person tapping the board may have low cognitive energy, reduced reading abil
 - **Tap to Speak.** A clean grid of recognizable icons. A tap speaks that icon immediately with natural text-to-speech.
 - **Optional reading support.** Each icon can show no text, one word, or a short phrase. Caregiver labels: `Geen tekst`, `Eén woord`, `Korte zin`.
 - **Simple Sentence Builder.** Optional mode: tap a sequence of icons, then one large `Spreek uit` button plays the full sentence. `Wis` clears the strip.
+- **Eten & Drinken.** This topic always speaks separate words immediately. Do not show `Spreek uit`, `Wis`, or the sentence strip on this page, even when Sentence Builder is on.
 - **Progressive simplicity.** The board opens on Familie. A caregiver can hide unused topic categories for early recovery.
 - **Top Topic Menu.** A clean, high-contrast row of extra-large icon buttons sits above the board and shares the full screen width. The icons are Familie, Eten & Drinken, Zorg, Lichaam, Mentaal, Communicatie, and Spullen. Show no text on those buttons. Keep the topic name in the accessible name. The small gear stays small in the middle of that row. The row may scroll sideways only when the buttons cannot keep their 88 px minimum width. Do not add a second menu, settings list, or clinical jargon to that first screen.
 - **Pinned quick-response bar.** Keep `Wacht even`, `Help`, and `Ik wil wat zeggen` reachable without hunting through topics. `Help` speaks “Help! Ik heb nu hulp nodig.” `Ik wil wat zeggen` speaks “Ik wil wat zeggen.”
@@ -33,7 +34,7 @@ Default speech language is `nl-BE`, with `nl-NL` when a Belgian voice is unavail
 
 ## Version
 
-The version button sits in the gear popup, at the top right, next to the `Geluid` heading. The current version is `1.2`, shown as `v1.2`. Keep the version button off the speaking board.
+The version button sits in the gear popup, at the top right, next to the `Geluid` heading. The current version is `1.3`, shown as `v1.3`. Keep the version button off the speaking board.
 
 - The version lives in `docs/version.txt`, in the `tarsier-version` meta tag, in `APP_VERSION` in `docs/app.js`, on the version button, and in the `?v=` query on `styles.css` and `app.js`. Keep those five places identical.
 - Every push that changes the published site must raise the version by one tenth: `1.1`, then `1.2`, then `1.3`, and so on. Do not reuse a version number.
