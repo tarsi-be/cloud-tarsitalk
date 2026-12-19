@@ -853,7 +853,7 @@ function backFigure() {
   </svg>`;
 }
 
-const APP_VERSION = "1.4";
+const APP_VERSION = "1.5";
 
 function versionLabel(version) {
   return `v${version}`;
@@ -865,52 +865,53 @@ function showVersion(version) {
   button.setAttribute("aria-label", `Versie ${version}`);
 }
 
-function freshUrl(path, stamp) {
-  const url = new URL(path, location.href);
-  url.searchParams.set("vers", stamp);
-  return url.href;
+function withTimeout(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const timer = window.setTimeout(() => resolve(null), ms);
+    promise.then(
+      (value) => {
+        window.clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        window.clearTimeout(timer);
+        reject(error);
+      }
+    );
+  });
 }
 
-async function fetchFresh(path, stamp) {
-  const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), 5000);
-  try {
-    const response = await fetch(freshUrl(path, stamp), {
-      cache: "no-store",
-      credentials: "same-origin",
-      signal: controller.signal,
-    });
-    if (!response.ok) throw new Error("update");
-    return response;
-  } finally {
-    window.clearTimeout(timer);
-  }
+async function reloadFromNetwork(path) {
+  const response = await fetch(new URL(path, location.href).href, {
+    cache: "reload",
+    credentials: "same-origin",
+  });
+  if (!response.ok) throw new Error("update");
+  return response;
 }
 
 async function clearStoredCopies() {
-  if ("caches" in window) {
-    const names = await caches.keys();
-    await Promise.all(names.map((name) => caches.delete(name)));
-  }
-  if ("serviceWorker" in navigator) {
-    const registrations = await navigator.serviceWorker.getRegistrations();
-    await Promise.all(registrations.map((registration) => registration.unregister()));
-  }
+  if (!("caches" in window)) return;
+  const names = await caches.keys();
+  await Promise.all(names.map((name) => caches.delete(name)));
 }
 
-function pageAssets() {
-  const photos = (BOARDS.familie || [])
-    .filter((item) => item.photo)
-    .map((item) => item.photo);
-  return ["index.html", "version.txt", "styles.css", "app.js", ...photos];
+function registerFreshWorker() {
+  if (!("serviceWorker" in navigator)) return Promise.resolve(null);
+  return navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => null);
 }
 
-function freshPageUrl(stamp, version) {
-  const page = new URL("index.html", location.href);
-  page.searchParams.set("v", version || APP_VERSION);
-  page.searchParams.set("vernieuw", stamp);
+function canonicalPageUrl() {
+  const page = new URL("./", location.href);
+  page.search = "";
   page.hash = "";
   return page.href;
+}
+
+function openFreshPage() {
+  const href = canonicalPageUrl();
+  if (href === location.href) location.reload();
+  else location.replace(href);
 }
 
 function versionFromHtml(html) {
@@ -923,33 +924,37 @@ async function forceFreshPage(button) {
     button.disabled = true;
     button.setAttribute("aria-busy", "true");
   }
-  const stamp = String(Date.now());
-  let remote = APP_VERSION;
   try {
-    await Promise.race([
-      clearStoredCopies(),
-      new Promise((resolve) => window.setTimeout(resolve, 1500)),
-    ]);
-    const html = await (await fetchFresh("index.html", stamp)).text();
-    remote = versionFromHtml(html) || APP_VERSION;
-    pageAssets().forEach((path) => {
-      fetchFresh(path, stamp).catch(() => {});
-    });
+    await withTimeout(
+      (async () => {
+        await clearStoredCopies();
+        const registration = await registerFreshWorker();
+        if (registration) await registration.update();
+        await Promise.all([
+          reloadFromNetwork("index.html"),
+          reloadFromNetwork("version.txt"),
+          reloadFromNetwork("styles.css"),
+          reloadFromNetwork("app.js"),
+          reloadFromNetwork("sw.js"),
+        ]);
+      })(),
+      2000
+    );
   } catch (error) {
-    // Still open a new URL so Safari asks the server again.
+    // Still reopen the page so Safari asks the network again.
   }
-  location.replace(freshPageUrl(stamp, remote));
+  openFreshPage();
 }
 
 async function updateIfNewer() {
+  registerFreshWorker();
   if (sessionStorage.getItem("tarsier-update-check") === APP_VERSION) return;
   sessionStorage.setItem("tarsier-update-check", APP_VERSION);
   try {
-    const html = await (await fetchFresh("index.html", String(Date.now()))).text();
-    const remote = versionFromHtml(html);
-    if (remote && remote !== APP_VERSION) {
-      location.replace(freshPageUrl(String(Date.now()), remote));
-    }
+    const response = await withTimeout(reloadFromNetwork("index.html"), 2000);
+    if (!response) return;
+    const remote = versionFromHtml(await response.text());
+    if (remote && remote !== APP_VERSION) openFreshPage();
   } catch (error) {
     // The current page stays usable if the version check cannot reach the server.
   }

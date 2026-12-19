@@ -35,15 +35,17 @@ Default speech language is `nl-BE`, with `nl-NL` when a Belgian voice is unavail
 
 ## Version
 
-The version button sits in the gear popup, at the top right, next to the `Geluid` heading. The current version is `1.4`, shown as `v1.4`. Keep the version button off the speaking board.
+The version button sits in the gear popup, at the top right, next to the `Geluid` heading. The current version is `1.5`, shown as `v1.5`. Keep the version button off the speaking board.
 
 - The version lives in `docs/version.txt`, in the `tarsier-version` meta tag, in `APP_VERSION` in `docs/app.js`, on the version button, and in the `?v=` query on `styles.css` and `app.js`. Keep those five places identical.
 - Every push that changes the published site must raise the version by one tenth: `1.1`, then `1.2`, then `1.3`, and so on. Do not reuse a version number.
-- The version button must not speak. A tap forces a real HTTP request to the server for `index.html` with `cache: "no-store"` and a unique query. Also fetch `version.txt`, `styles.css`, `app.js`, and the family photos the same way, and clear Cache Storage and service workers. Do not wait for the photo downloads before leaving the page.
-- After the HTML request, always open `index.html` with `location.replace` and a new query so Safari starts a fresh page. Give each network request a short timeout so a stuck download cannot leave the old version on screen.
-- On startup, fetch `index.html` again with no store. If the downloaded version is different, open that page with `location.replace` and a new query.
+- The site is hosted on GitHub Pages as a fully static website: [https://tarsi-be.github.io/cloud-tarsitalk](https://tarsi-be.github.io/cloud-tarsitalk). There is no server-side cache control, rewrite rule, or header we can change. GitHub Pages always sends `Cache-Control: max-age=600`.
+- Query strings do not bust the GitHub Pages cache. `index.html`, `index.html?v=1.5`, and `index.html?vernieuw=...` are the same cached file. Do not use unique query arguments as the update method.
+- The version button must not speak. A tap must finish quickly on iPhone Safari. Do not wait on photo downloads, and do not let a stuck `fetch` keep the old page on screen. Use a hard timeout of about 2 seconds, then reopen the page even if a download is still running.
+- Bypass the browser cache from the client only: register the network-first `docs/sw.js` worker, ask that worker to update, reload `index.html`, `version.txt`, `styles.css`, `app.js`, and `sw.js` with `cache: "reload"`, clear Cache Storage, then reopen the canonical page URL with `location.reload` or `location.replace`. The worker must fetch from the network with `cache: "no-store"` and must not keep an old copy of the board.
+- On startup, register that worker and fetch `index.html` again with `cache: "reload"`. If the downloaded version is different, reopen the canonical page.
 - Safari must be able to download the newest page from this button. The browser cache must not be used.
-- GitHub Pages can still serve its own CDN copy for up to about 10 minutes. The button must still bypass the browser cache.
+- GitHub Pages can still serve its own CDN copy for up to about 10 minutes. The button must still bypass the browser cache without any server cooperation.
 
 ## Design constraints
 
