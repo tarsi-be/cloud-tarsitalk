@@ -852,7 +852,7 @@ function backFigure() {
   </svg>`;
 }
 
-const APP_VERSION = "1.6";
+const APP_VERSION = "1.7";
 
 function versionLabel(version) {
   return `v${version}`;
@@ -900,17 +900,20 @@ function registerFreshWorker() {
   return navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => null);
 }
 
-function canonicalPageUrl() {
-  const page = new URL("./", location.href);
+function alternatePageUrl() {
+  const page = new URL(location.href);
   page.search = "";
   page.hash = "";
+  if (/\/index\.html$/i.test(page.pathname)) {
+    page.pathname = page.pathname.replace(/index\.html$/i, "");
+  } else {
+    page.pathname = page.pathname.replace(/\/?$/, "/") + "index.html";
+  }
   return page.href;
 }
 
 function openFreshPage() {
-  const href = canonicalPageUrl();
-  if (href === location.href) location.reload();
-  else location.replace(href);
+  location.replace(alternatePageUrl());
 }
 
 function versionFromHtml(html) {
@@ -923,6 +926,7 @@ async function forceFreshPage(button) {
     button.disabled = true;
     button.setAttribute("aria-busy", "true");
   }
+  sessionStorage.removeItem("tarsier-hops");
   try {
     await withTimeout(
       (async () => {
@@ -947,13 +951,18 @@ async function forceFreshPage(button) {
 
 async function updateIfNewer() {
   registerFreshWorker();
-  if (sessionStorage.getItem("tarsier-update-check") === APP_VERSION) return;
-  sessionStorage.setItem("tarsier-update-check", APP_VERSION);
   try {
-    const response = await withTimeout(reloadFromNetwork("index.html"), 2000);
+    const response = await withTimeout(reloadFromNetwork("version.txt"), 2000);
     if (!response) return;
-    const remote = versionFromHtml(await response.text());
-    if (remote && remote !== APP_VERSION) openFreshPage();
+    const remote = (await response.text()).trim();
+    if (!remote || remote === APP_VERSION) {
+      sessionStorage.removeItem("tarsier-hops");
+      return;
+    }
+    const hops = Number(sessionStorage.getItem("tarsier-hops") || "0");
+    if (hops >= 2) return;
+    sessionStorage.setItem("tarsier-hops", String(hops + 1));
+    openFreshPage();
   } catch (error) {
     // The current page stays usable if the version check cannot reach the server.
   }

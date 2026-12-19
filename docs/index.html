@@ -7,9 +7,33 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
-    <meta name="tarsier-version" content="1.6" />
+    <meta name="tarsier-version" content="1.7" />
     <title>Tarsier Talk</title>
-    <link rel="stylesheet" href="styles.css?v=1.6" />
+    <link rel="stylesheet" href="styles.css?v=1.7" />
+    <script>
+      (function () {
+        var meta = document.querySelector('meta[name="tarsier-version"]');
+        var current = meta ? meta.getAttribute("content") : "";
+        fetch("version.txt", { cache: "reload", credentials: "same-origin" })
+          .then(function (response) { return response.ok ? response.text() : ""; })
+          .then(function (remote) {
+            remote = (remote || "").trim();
+            if (!remote || !current) return;
+            if (remote === current) {
+              sessionStorage.removeItem("tarsier-hops");
+              return;
+            }
+            var hops = Number(sessionStorage.getItem("tarsier-hops") || "0");
+            if (hops >= 2) return;
+            sessionStorage.setItem("tarsier-hops", String(hops + 1));
+            var next = /\/index\.html$/i.test(location.pathname)
+              ? location.pathname.replace(/index\.html$/i, "")
+              : location.pathname.replace(/\/?$/, "/") + "index.html";
+            location.replace(next);
+          })
+          .catch(function () {});
+      })();
+    </script>
   </head>
   <body>
     <nav class="topics" id="topics" aria-label="Onderwerpen">
@@ -44,7 +68,7 @@
         <div class="settings-head">
           <button type="submit" class="settings-close settings-close-top">Sluiten</button>
           <h2>Geluid</h2>
-          <button type="button" class="version-button" id="version-check" aria-label="Versie 1.6">v1.6</button>
+          <button type="button" class="version-button" id="version-check" aria-label="Versie 1.7">v1.7</button>
         </div>
         <p class="sound-warning">De stille stand moet uit staan.</p>
         <p class="sound-warning">Het volume moet hoog genoeg zijn.</p>
@@ -75,6 +99,6 @@
         <button type="submit" class="settings-close">Sluiten</button>
       </form>
     </dialog>
-    <script src="app.js?v=1.6"></script>
+    <script src="app.js?v=1.7"></script>
   </body>
 </html>
