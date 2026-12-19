@@ -34,13 +34,15 @@ Default speech language is `nl-BE`, with `nl-NL` when a Belgian voice is unavail
 
 ## Version
 
-The version button sits in the gear popup, at the top right, next to the `Geluid` heading. The current version is `1.3`, shown as `v1.3`. Keep the version button off the speaking board.
+The version button sits in the gear popup, at the top right, next to the `Geluid` heading. The current version is `1.4`, shown as `v1.4`. Keep the version button off the speaking board.
 
 - The version lives in `docs/version.txt`, in the `tarsier-version` meta tag, in `APP_VERSION` in `docs/app.js`, on the version button, and in the `?v=` query on `styles.css` and `app.js`. Keep those five places identical.
 - Every push that changes the published site must raise the version by one tenth: `1.1`, then `1.2`, then `1.3`, and so on. Do not reuse a version number.
-- The version button must not speak. A tap forces real HTTP requests to the server for the whole page: `version.txt`, the HTML, `styles.css`, `app.js`, and the family photos. Those requests use `cache: "no-store"`, no-cache headers, and a unique query, and the tap also clears Cache Storage and service workers.
-- After those requests, always reload with `location.replace` and a new query so Safari asks the server for the page again. Do not stay on the current page, and do not rely on a normal reload alone.
+- The version button must not speak. A tap forces a real HTTP request to the server for `index.html` with `cache: "no-store"` and a unique query. Also fetch `version.txt`, `styles.css`, `app.js`, and the family photos the same way, and clear Cache Storage and service workers. Do not wait for the photo downloads before leaving the page.
+- After the HTML request, always open `index.html` with `location.replace` and a new query so Safari starts a fresh page. Give each network request a short timeout so a stuck download cannot leave the old version on screen.
+- On startup, fetch `index.html` again with no store. If the downloaded version is different, open that page with `location.replace` and a new query.
 - Safari must be able to download the newest page from this button. The browser cache must not be used.
+- GitHub Pages can still serve its own CDN copy for up to about 10 minutes. The button must still bypass the browser cache.
 
 ## Design constraints
 

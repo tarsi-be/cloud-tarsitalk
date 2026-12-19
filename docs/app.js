@@ -830,7 +830,7 @@ function backFigure() {
   </svg>`;
 }
 
-const APP_VERSION = "1.3";
+const APP_VERSION = "1.4";
 
 function versionLabel(version) {
   return `v${version}`;
@@ -849,16 +849,19 @@ function freshUrl(path, stamp) {
 }
 
 async function fetchFresh(path, stamp) {
-  const response = await fetch(freshUrl(path, stamp), {
-    cache: "no-store",
-    credentials: "same-origin",
-    headers: {
-      "Cache-Control": "no-cache, no-store, must-revalidate",
-      Pragma: "no-cache",
-    },
-  });
-  if (!response.ok) throw new Error("update");
-  return response;
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 5000);
+  try {
+    const response = await fetch(freshUrl(path, stamp), {
+      cache: "no-store",
+      credentials: "same-origin",
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error("update");
+    return response;
+  } finally {
+    window.clearTimeout(timer);
+  }
 }
 
 async function clearStoredCopies() {
@@ -876,30 +879,57 @@ function pageAssets() {
   const photos = (BOARDS.familie || [])
     .filter((item) => item.photo)
     .map((item) => item.photo);
-  return ["./", "index.html", "version.txt", "styles.css", "app.js", ...photos];
+  return ["index.html", "version.txt", "styles.css", "app.js", ...photos];
 }
 
 function freshPageUrl(stamp, version) {
-  const page = new URL(location.href);
+  const page = new URL("index.html", location.href);
   page.searchParams.set("v", version || APP_VERSION);
   page.searchParams.set("vernieuw", stamp);
   page.hash = "";
   return page.href;
 }
 
+function versionFromHtml(html) {
+  const match = html.match(/name="tarsier-version"\s+content="([^"]+)"/);
+  return match ? match[1].trim() : "";
+}
+
 async function forceFreshPage(button) {
-  button.disabled = true;
-  button.setAttribute("aria-busy", "true");
+  if (button) {
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+  }
   const stamp = String(Date.now());
   let remote = APP_VERSION;
   try {
-    await clearStoredCopies();
-    remote = (await (await fetchFresh("version.txt", stamp)).text()).trim() || APP_VERSION;
-    await Promise.all(pageAssets().map((path) => fetchFresh(path, stamp).catch(() => {})));
+    await Promise.race([
+      clearStoredCopies(),
+      new Promise((resolve) => window.setTimeout(resolve, 1500)),
+    ]);
+    const html = await (await fetchFresh("index.html", stamp)).text();
+    remote = versionFromHtml(html) || APP_VERSION;
+    pageAssets().forEach((path) => {
+      fetchFresh(path, stamp).catch(() => {});
+    });
   } catch (error) {
     // Still open a new URL so Safari asks the server again.
   }
   location.replace(freshPageUrl(stamp, remote));
+}
+
+async function updateIfNewer() {
+  if (sessionStorage.getItem("tarsier-update-check") === APP_VERSION) return;
+  sessionStorage.setItem("tarsier-update-check", APP_VERSION);
+  try {
+    const html = await (await fetchFresh("index.html", String(Date.now()))).text();
+    const remote = versionFromHtml(html);
+    if (remote && remote !== APP_VERSION) {
+      location.replace(freshPageUrl(String(Date.now()), remote));
+    }
+  } catch (error) {
+    // The current page stays usable if the version check cannot reach the server.
+  }
 }
 
 function renderTopics() {
@@ -1014,6 +1044,7 @@ document.getElementById("clear-sentence").addEventListener("click", () => {
 });
 
 showVersion(APP_VERSION);
+updateIfNewer();
 
 document.getElementById("version-check").addEventListener("click", (event) => {
   event.preventDefault();
